@@ -153,7 +153,7 @@ namespace FlightLib
                 currentPosition = finalPosition;
             }
         }
-        //Métode arribar al seu destí
+        //Metodo llega a su destino, devuelve true si ha llegado y false si no
         public bool HasArrived()
         {
             bool resultado = false;
