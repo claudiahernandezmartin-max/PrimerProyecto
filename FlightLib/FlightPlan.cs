@@ -142,7 +142,7 @@ namespace FlightLib
             double x = currentPosition.GetX() + distancia * coseno;
             double y = currentPosition.GetY() + distancia * seno;
 
-            //Cmabiar el método por si se pasa del destino
+            //Cambiar el método por si se pasa del destino
             Position nextPosition = new Position(x, y);
             if (currentPosition.Distancia(nextPosition)<hipotenusa)
             {

@@ -119,7 +119,8 @@ namespace SimulatorForms
                 i++;
             }
         }
-        // Antes del primer paso avisa si habrá conflicto y propone cambios de velocidad (solo una vez)
+
+        // Antes del primer paso avisa si habrá conflicto y pregunta si se proponen cambios de velocidad (solo una vez)
         private void AvisarConflictoAlEmpezar()
         {
             if (conflictoAvisado == true)
@@ -132,9 +133,15 @@ namespace SimulatorForms
             {
                 int a = lista.GetConflictoA();
                 int b = lista.GetConflictoB();
-                MessageBox.Show(string.Format("Los vuelos {0} y {1} entrarán en conflicto: se acercarán a {2:F2} (la distancia de seguridad es {3:F2}) dentro de {4:F1} ciclos.",
-                    lista.GetFlightPlan(a).GetId(), lista.GetFlightPlan(b).GetId(), lista.GetConflictoDistancia(), distanciaSeguridad, lista.GetConflictoTiempo() / tiempoCiclo));
-                ProponerCambiosVelocidad();
+                DialogResult respuesta = MessageBox.Show(
+                    string.Format("Los vuelos {0} y {1} entrarán en conflicto: se acercarán a {2:F2} (la distancia de seguridad es {3:F2}) dentro de {4:F1} ciclos.\n\n¿Quieres que te proponga cambios de velocidad?",
+                        lista.GetFlightPlan(a).GetId(), lista.GetFlightPlan(b).GetId(), lista.GetConflictoDistancia(), distanciaSeguridad, lista.GetConflictoTiempo() / tiempoCiclo),
+                    "Conflicto detectado", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                if (respuesta == DialogResult.Yes)
+                {
+                    ProponerCambiosVelocidad();
+                }
             }
         }
 
@@ -282,18 +289,24 @@ namespace SimulatorForms
                 return;
             }
 
-            texto = "Para evitar los conflictos se han cambiado estas velocidades:\n\n" + texto;
+            texto = "Cambios de velocidad propuestos:\n\n" + texto;
             if (sinResolver > 0)
             {
                 texto = texto + "\nQuedan " + sinResolver + " conflictos sin solución (los aviones ya están demasiado cerca " +
                     "o haría falta una velocidad no permitida).\n";
             }
-            texto = texto + "\nSi no quieres estos cambios, pulsa «Velocidades originales».";
-            MessageBox.Show(texto);
+            texto = texto + "\n¿Aplicar estos cambios?";
 
-            CargarTablaVelocidades();
-            panelSimulacion.Invalidate();
-            ActualizarEstado();
+            if (MessageBox.Show(texto, "Propuesta", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            {
+                CargarTablaVelocidades();
+                panelSimulacion.Invalidate();
+                ActualizarEstado();
+            }
+            else
+            {
+                lista.SetVelocidades(antes);   // ha dicho que no: volvemos a las velocidades de antes
+            }
         }
         private void buttonDetener_Click(object sender, EventArgs e)
         {
@@ -322,24 +335,27 @@ namespace SimulatorForms
         // Botón Ver datos: abre la tabla con los datos de los vuelos
         private void buttonVerDatos_Click(object sender, EventArgs e)
         {
-            FlightDataForm f = new FlightDataForm(lista);
-            f.ShowDialog();
-        }
+            timerSimulacion.Stop();
+            buttonIniciar.Enabled = true;
+            buttonDetener.Enabled = false;
+            buttonMover.Enabled = true;
 
-        // FASE 10.2: Comprobar si entrarán en conflicto
-        private void Conflicte_Click(object sender, EventArgs e)
-        {
             if (lista.BuscarConflictoFuturo(distanciaSeguridad))
             {
                 int a = lista.GetConflictoA();
                 int b = lista.GetConflictoB();
-                MessageBox.Show(string.Format("Los vuelos {0} y {1} SÍ entrarán en conflicto.\nDistancia mínima: {2:F2}\nDentro de {3:F1} ciclos.",
-                    lista.GetFlightPlan(a).GetId(), lista.GetFlightPlan(b).GetId(), lista.GetConflictoDistancia(), lista.GetConflictoTiempo() / tiempoCiclo));
-                ProponerCambiosVelocidad();
+                DialogResult respuesta = MessageBox.Show(string.Format("Los vuelos {0} y {1} SÍ entrarán en conflicto.\nDistancia mínima: {2:F2}\nDentro de {3:F1} ciclos.\n\n¿Quieres que te proponga cambios de velocidad?",
+                    lista.GetFlightPlan(a).GetId(), lista.GetFlightPlan(b).GetId(), lista.GetConflictoDistancia(), lista.GetConflictoTiempo() / tiempoCiclo),
+                    "Comprobación de conflicto", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (respuesta == DialogResult.Yes)
+                {
+                    ProponerCambiosVelocidad();
+                }
             }
             else
             {
-                MessageBox.Show("Los vuelos NO entrarán en conflicto.");
+                MessageBox.Show("Los vuelos NO entrarán en conflicto.", "Comprobación de conflicto",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
@@ -347,6 +363,33 @@ namespace SimulatorForms
         {
             FlightDataForm f = new FlightDataForm(lista);
             f.ShowDialog();
+        }
+
+        // Comprueba si habrá conflicto y, si lo hay, ofrece cambiar las velocidades
+        private void Conflicte_Click(object sender, EventArgs e)
+        {
+            timerSimulacion.Stop();
+            buttonIniciar.Enabled = true;
+            buttonDetener.Enabled = false;
+            buttonMover.Enabled = true;
+
+            if (lista.BuscarConflictoFuturo(distanciaSeguridad))
+            {
+                int a = lista.GetConflictoA();
+                int b = lista.GetConflictoB();
+                DialogResult respuesta = MessageBox.Show(string.Format("Los vuelos {0} y {1} SÍ entrarán en conflicto.\nDistancia mínima: {2:F2}\nDentro de {3:F1} ciclos.\n\n¿Quieres que te proponga cambios de velocidad?",
+                    lista.GetFlightPlan(a).GetId(), lista.GetFlightPlan(b).GetId(), lista.GetConflictoDistancia(), lista.GetConflictoTiempo() / tiempoCiclo),
+                    "Comprobación de conflicto", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (respuesta == DialogResult.Yes)
+                {
+                    ProponerCambiosVelocidad();
+                }
+            }
+            else
+            {
+                MessageBox.Show("Los vuelos NO entrarán en conflicto.", "Comprobación de conflicto",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
         }
 
         private void Restart_Click(object sender, EventArgs e)

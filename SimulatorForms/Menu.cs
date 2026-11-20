@@ -188,7 +188,7 @@ namespace SimulatorForms
             // Hacen falta al menos 2 vuelos (pueden ser más, por ejemplo los 8 de prueba)
             if (lista.GetNumber() < 2)
             {
-                MessageBox.Show("Primero hay que introducir al menos dos planes de vuelo.");
+                MessageBox.Show("Primero hay que introducir al menos dos planes de vuelo.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
