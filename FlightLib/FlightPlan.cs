@@ -142,7 +142,7 @@ namespace FlightLib
             double x = currentPosition.GetX() + distancia * coseno;
             double y = currentPosition.GetY() + distancia * seno;
 
-            //Modificar métode perquè no es passi del destí
+            //Cmabiar el método por si se pasa del destino
             Position nextPosition = new Position(x, y);
             if (currentPosition.Distancia(nextPosition)<hipotenusa)
             {
@@ -164,6 +164,7 @@ namespace FlightLib
             return resultado;
         }
 
+        // Vuelve a poner el vuelo en su posición inicial
         public void Restart()
         {
             currentPosition = initialPosition;
@@ -248,6 +249,7 @@ namespace FlightLib
             return vy;
         }
 
+        // Devuelve la posición del vuelo dentro de t minutos (si ya ha llegado, el destino)
         public Position PosicionEnTiempo(double t)
         {
             Position resultado = finalPosition;
@@ -418,11 +420,9 @@ namespace FlightLib
         public void EscribeConsola()
         // escribe en consola los datos del plan de vuelo
         {
-            //Millorem l'estètica
             Console.WriteLine("******************************");
             Console.WriteLine("Datos del vuelo: ");
             Console.WriteLine("Identificador: {0}", id);
-            //Dades reals amb 2 decimals, posem el float
             Console.WriteLine("Velocidad: {0:F2}", velocidad);
             Console.WriteLine("Posición actual: ({0:F2},{1:F2})", currentPosition.GetX(), currentPosition.GetY());
             if (this.HasArrived()) 

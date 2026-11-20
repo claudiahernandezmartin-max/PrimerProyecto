@@ -63,8 +63,6 @@ namespace SimulatorForms
                 );
                 i++;
             }
-            //Hem afegit el metode GetCompania per mostrar la companya a la taula de vols
-
             dataGridViewVuelos.DataSource = tabla;
             dataGridViewVuelos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridViewVuelos.ReadOnly = true;
@@ -82,7 +80,7 @@ namespace SimulatorForms
             }
         }
 
-        // Mètode afegit per satisfer l'esdeveniment creat pel dissenyador
+        // Evento creado por el diseñador (no hace nada)
         private void dataGridViewVols_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
         }

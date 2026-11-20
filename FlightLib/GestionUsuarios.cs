@@ -17,19 +17,21 @@ namespace FlightLib
             this.fichero = usuarios;
         }
 
-        //Abrir connexión con la base de datos y devuelve la conexión abierta
+        // Abre la conexión con la base de datos y la devuelve
         private SQLiteConnection Conectar()
         {
             SQLiteConnection conexion = new SQLiteConnection("Data Source=" + fichero + ";Version=3;");
             conexion.Open();
             return conexion;
         }
+
+        // Comprueba que la base de datos existe y tiene la tabla usuarios
         public int Comprobar()
         {
             // SQLite crea un fichero vacío si no existe, por eso lo miramos antes
             if (!File.Exists(fichero))
             {
-                //No existe el fichero de usuarios
+                //No existe el fichero
                 return -1;
             }
 
@@ -57,8 +59,7 @@ namespace FlightLib
             return resultado;
         }
 
-        // Comprueba si el usuario y la contraseña son correctos
-        // Devuelve 1 si son correctos, 0 si no, -1 si no existe la base de datos y -2 si hay un error
+        // Comprueba si el usuario y la contraseña son correctos. Devuelve 1 si son correctos, 0 si no, -1 si no existe la base de datos y -2 si hay un error
         public int Login(string usuario, string password)
         {
             if (File.Exists(fichero) == false)
@@ -98,8 +99,7 @@ namespace FlightLib
             return resultado;
         }
 
-        // Registra un usuario nuevo
-        // Devuelve 0 si se ha registrado, 1 si el usuario ya existe, -1 si no existe la base de datos y -2 si hay un error
+        // Registra un usuario nuevo. Devuelve 0 si se ha registrado, 1 si el usuario ya existe, -1 si no existe la base de datos y -2 si hay un error
         public int Registrar(string usuario, string password)
         {
             if (File.Exists(fichero) == false)

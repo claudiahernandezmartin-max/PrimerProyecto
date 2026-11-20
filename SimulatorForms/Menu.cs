@@ -16,7 +16,7 @@ namespace SimulatorForms
     {
         FlightPlanList lista = new FlightPlanList();
 
-        // FASE 2.3: valores por defecto si el usuario no los cambia
+        // Valores por defecto si el usuario no los cambia
         double distanciaSeguridad = 15;
         double tiempoCiclo = 2;
         bool reiniciar = true; // false justo después de cargar un fichero, para seguir desde donde se guardó
@@ -188,7 +188,7 @@ namespace SimulatorForms
             // Hacen falta al menos 2 vuelos (pueden ser más, por ejemplo los 8 de prueba)
             if (lista.GetNumber() < 2)
             {
-                MessageBox.Show("Primero hay que introducir al menos dos planes de vuelo.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Primero hay que introducir al menos dos planes de vuelo.");
                 return;
             }
 

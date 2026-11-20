@@ -14,6 +14,7 @@ namespace SimulatorForms
 
         List<PictureBox> aviones = new List<PictureBox>();   // un PictureBox por vuelo
         int tamanoAvion = 32;   // lado en píxeles de cada PictureBox
+        bool conflictoAvisado = false;   // para avisar del conflicto solo antes del primer paso
         Estilo estilo = new Estilo();   // colores y dibujos de la simulación
         public Simulation(FlightPlanList lista, double distanciaSeguridad, double tiempoCiclo)
         {
@@ -118,10 +119,29 @@ namespace SimulatorForms
                 i++;
             }
         }
+        // Antes del primer paso avisa si habrá conflicto y propone cambios de velocidad (solo una vez)
+        private void AvisarConflictoAlEmpezar()
+        {
+            if (conflictoAvisado == true)
+            {
+                return;
+            }
+            conflictoAvisado = true;
+
+            if (lista.BuscarConflictoFuturo(distanciaSeguridad))
+            {
+                int a = lista.GetConflictoA();
+                int b = lista.GetConflictoB();
+                MessageBox.Show(string.Format("Los vuelos {0} y {1} entrarán en conflicto: se acercarán a {2:F2} (la distancia de seguridad es {3:F2}) dentro de {4:F1} ciclos.",
+                    lista.GetFlightPlan(a).GetId(), lista.GetFlightPlan(b).GetId(), lista.GetConflictoDistancia(), distanciaSeguridad, lista.GetConflictoTiempo() / tiempoCiclo));
+                ProponerCambiosVelocidad();
+            }
+        }
 
         // Botón Mover: avanza un ciclo todos los vuelos que no han llegado
         private void button1_Click(object sender, EventArgs e)
         {
+            AvisarConflictoAlEmpezar();
             lista.Mover(tiempoCiclo);
             ColocarAviones();
             panelSimulacion.Invalidate();   // al repintar, las elipses en conflicto salen en rojo
@@ -231,27 +251,14 @@ namespace SimulatorForms
 
         private void buttonIniciar_Click(object sender, EventArgs e)
         {
-            // Antes de empezar, anticipamos el conflicto e informamos al usuario
-            if (lista.BuscarConflictoFuturo(distanciaSeguridad))
-            {
-                int a = lista.GetConflictoA();
-                int b = lista.GetConflictoB();
-                DialogResult respuesta = MessageBox.Show(
-                    string.Format("Los vuelos {0} y {1} entrarán en conflicto: se acercarán a {2:F2} (la distancia de seguridad es {3:F2}) dentro de {4:F1} ciclos.\n\n¿Quieres que te proponga cambios de velocidad?",
-                        lista.GetFlightPlan(a).GetId(), lista.GetFlightPlan(b).GetId(), lista.GetConflictoDistancia(), distanciaSeguridad, lista.GetConflictoTiempo() / tiempoCiclo),
-                    "Conflicto detectado", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-
-                if (respuesta == DialogResult.Yes)
-                {
-                    ProponerCambiosVelocidad();
-                }
-            }
+            AvisarConflictoAlEmpezar();
 
             timerSimulacion.Start();
             buttonIniciar.Enabled = false;
             buttonDetener.Enabled = true;
             buttonMover.Enabled = false;
         }
+
         // Calcula con la derivada nuevas velocidades, las enseña y pregunta si se aplican
         private void ProponerCambiosVelocidad()
         {
@@ -275,23 +282,18 @@ namespace SimulatorForms
                 return;
             }
 
-            texto = "Cambios de velocidad propuestos:\n\n" + texto;
+            texto = "Para evitar los conflictos se han cambiado estas velocidades:\n\n" + texto;
             if (sinResolver > 0)
             {
                 texto = texto + "\nQuedan " + sinResolver + " conflictos sin solución (los aviones ya están demasiado cerca " +
                     "o haría falta una velocidad no permitida).\n";
             }
-            texto = texto + "\n¿Aplicar estos cambios?";
+            texto = texto + "\nSi no quieres estos cambios, pulsa «Velocidades originales».";
+            MessageBox.Show(texto);
 
-            if (MessageBox.Show(texto, "Propuesta", MessageBoxButtons.YesNo) == DialogResult.Yes)
-            {
-                CargarTablaVelocidades();
-                Restart_Click(null, null);
-            }
-            else
-            {
-                lista.SetVelocidades(antes);
-            }
+            CargarTablaVelocidades();
+            panelSimulacion.Invalidate();
+            ActualizarEstado();
         }
         private void buttonDetener_Click(object sender, EventArgs e)
         {
@@ -317,7 +319,7 @@ namespace SimulatorForms
             }
         }
 
-        // FASE 9: Abrir el formulario con el DataGridView
+        // Botón Ver datos: abre la tabla con los datos de los vuelos
         private void buttonVerDatos_Click(object sender, EventArgs e)
         {
             FlightDataForm f = new FlightDataForm(lista);
@@ -332,13 +334,12 @@ namespace SimulatorForms
                 int a = lista.GetConflictoA();
                 int b = lista.GetConflictoB();
                 MessageBox.Show(string.Format("Los vuelos {0} y {1} SÍ entrarán en conflicto.\nDistancia mínima: {2:F2}\nDentro de {3:F1} ciclos.",
-                    lista.GetFlightPlan(a).GetId(), lista.GetFlightPlan(b).GetId(), lista.GetConflictoDistancia(), lista.GetConflictoTiempo() / tiempoCiclo),
-                    "Comprobación de conflicto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    lista.GetFlightPlan(a).GetId(), lista.GetFlightPlan(b).GetId(), lista.GetConflictoDistancia(), lista.GetConflictoTiempo() / tiempoCiclo));
+                ProponerCambiosVelocidad();
             }
             else
             {
-                MessageBox.Show("Los vuelos NO entrarán en conflicto.", "Comprobación de conflicto",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Los vuelos NO entrarán en conflicto.");
             }
         }
 
@@ -352,6 +353,7 @@ namespace SimulatorForms
         {
             timerSimulacion.Stop();
             lista.Restart();
+            conflictoAvisado = false;   // al volver a empezar se vuelve a avisar
             ColocarAviones();
 
             buttonIniciar.Enabled = true;
@@ -433,8 +435,14 @@ namespace SimulatorForms
             buttonDetener.Enabled = false;
             buttonMover.Enabled = true;
 
-            lista.GuardarFichero("Todos los documentos\\vuelos_guardados.txt");
-            MessageBox.Show("Vuelos guardados. Para seguir otro día: Menú → Continuar simulación guardada.");
+            if (lista.GuardarFichero("Todos los documentos\\vuelos_guardados.txt") == true)
+            {
+                MessageBox.Show("Vuelos guardados. Para seguir otro día: Menú → Continuar guardada.");
+            }
+            else
+            {
+                MessageBox.Show("No se han podido guardar los vuelos.");
+            }
         }
 
         private void buttonDeshacer_Click(object sender, EventArgs e)

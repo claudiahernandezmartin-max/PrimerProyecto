@@ -11,8 +11,6 @@ namespace FlightLib
         double x; // coordenada X (2D)
         double y; // coordenada Y (2D)
 
-        // Constructores
-
         public Position(double x, double y)
         {
             this.x = x;

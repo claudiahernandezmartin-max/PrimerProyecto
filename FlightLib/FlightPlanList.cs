@@ -247,6 +247,7 @@ namespace FlightLib
             }
         }
 
+        // Devuelve un vector con la velocidad de cada vuelo
         public double[] GetVelocidades()
         {
             double[] v = new double[vuelos.Count];
@@ -254,6 +255,8 @@ namespace FlightLib
                 v[i] = vuelos[i].GetVelocidad();
             return v;
         }
+
+        // Pone a cada vuelo la velocidad que hay en el vector v
         public void SetVelocidades(double[] v)
         {
             for (int i = 0; i < vuelos.Count && i < v.Length; i++)
@@ -271,6 +274,8 @@ namespace FlightLib
             return false;
 
         }
+
+        // Devuelve true si ahora mismo hay algún vuelo en conflicto
         public bool HayConflicto(double D)
         { 
             for (int i = 0; i < vuelos.Count; i++) if (EnConflicto(i, D))
