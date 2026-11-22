@@ -333,32 +333,6 @@ namespace SimulatorForms
         }
 
         // Botón Ver datos: abre la tabla con los datos de los vuelos
-        private void buttonVerDatos_Click(object sender, EventArgs e)
-        {
-            timerSimulacion.Stop();
-            buttonIniciar.Enabled = true;
-            buttonDetener.Enabled = false;
-            buttonMover.Enabled = true;
-
-            if (lista.BuscarConflictoFuturo(distanciaSeguridad))
-            {
-                int a = lista.GetConflictoA();
-                int b = lista.GetConflictoB();
-                DialogResult respuesta = MessageBox.Show(string.Format("Los vuelos {0} y {1} SÍ entrarán en conflicto.\nDistancia mínima: {2:F2}\nDentro de {3:F1} ciclos.\n\n¿Quieres que te proponga cambios de velocidad?",
-                    lista.GetFlightPlan(a).GetId(), lista.GetFlightPlan(b).GetId(), lista.GetConflictoDistancia(), lista.GetConflictoTiempo() / tiempoCiclo),
-                    "Comprobación de conflicto", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-                if (respuesta == DialogResult.Yes)
-                {
-                    ProponerCambiosVelocidad();
-                }
-            }
-            else
-            {
-                MessageBox.Show("Los vuelos NO entrarán en conflicto.", "Comprobación de conflicto",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-        }
-
         private void buttonVerDatos_Click_1(object sender, EventArgs e)
         {
             FlightDataForm f = new FlightDataForm(lista);
