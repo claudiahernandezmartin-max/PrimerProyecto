@@ -59,93 +59,53 @@ namespace FlightLib
         // Devuelve 0 si va bien, -1 si no existe, -2 si hay datos mal escritos y -3 si hay una velocidad <= 0
         public int CargarFichero(string nombreFichero)
         {
-            if (File.Exists(nombreFichero) == false)
+            List<FlightPlan> nuevos = new List<FlightPlan>();   // solo cambiamos la lista si todo el fichero está bien
+            try
+            {
+                StreamReader r = new StreamReader(nombreFichero);
+                string linea = r.ReadLine();
+                while (linea != null)
+                {
+                    string[] trozos = linea.Split(' ');
+                    if (trozos.Length == 6 || trozos.Length == 8)
+                    {
+                        double velocidad = Convert.ToDouble(trozos[5]);
+                        FlightPlan plan = new FlightPlan(trozos[0], Convert.ToDouble(trozos[1]), Convert.ToDouble(trozos[2]),
+                                                         Convert.ToDouble(trozos[3]), Convert.ToDouble(trozos[4]), velocidad);
+                        if (plan.VelocidadValida(velocidad) == false)
+                        {
+                            r.Close();
+                            return -3;
+                        }
+
+                        // Si se guardó a mitad, el vuelo sigue desde donde estaba
+                        if (trozos.Length == 8)
+                        {
+                            plan.SetCurrentPosition(new Position(Convert.ToDouble(trozos[6]), Convert.ToDouble(trozos[7])));
+                        }
+                        nuevos.Add(plan);
+                    }
+                    else if (linea != "")   // las líneas vacías se saltan; las demás están mal
+                    {
+                        r.Close();
+                        return -2;
+                    }
+                    linea = r.ReadLine();
+                }
+                r.Close();
+
+                vuelos = nuevos;
+                historial.Clear();
+                return 0;
+            }
+            catch (FileNotFoundException)
             {
                 return -1;
             }
-
-            StreamReader F = null;
-            int resultado = 0;
-            List<FlightPlan> nuevos = new List<FlightPlan>();
-            try
+            catch (Exception)   // letras, números enormes o cualquier otro error al leer
             {
-                F = new StreamReader(nombreFichero);
-                string linea = F.ReadLine();
-                while (linea != null && resultado == 0)
-                {
-                    linea = linea.Trim();
-                    if (linea != "") // las líneas vacías se saltan
-                    {
-                        string[] trozos = linea.Split(' ');
-
-                        // 6 datos si es un fichero normal, 8 si se guardó con la posición actual
-                        if (trozos.Length != 6 && trozos.Length != 8)
-                        {
-                            resultado = -2;
-                        }
-                        else
-                        {
-                            string id = trozos[0];
-                            double xi = Convert.ToDouble(trozos[1]);
-                            double yi = Convert.ToDouble(trozos[2]);
-                            double xf = Convert.ToDouble(trozos[3]);
-                            double yf = Convert.ToDouble(trozos[4]);
-                            double velocidad = Convert.ToDouble(trozos[5]);
-
-                            // Velocidad 0 o negativa: no se permite
-                            if (velocidad <= 0)
-                            {
-                                resultado = -3;
-                            }
-                            else
-                            {
-                                FlightPlan plan = new FlightPlan(id, xi, yi, xf, yf, velocidad);
-                                if (plan.VelocidadValida(velocidad) == false)
-                                {
-                                    resultado = -3;
-                                }
-                                else
-                                {
-                                    // El vuelo sigue desde donde estaba cuando se guardó
-                                    if (trozos.Length == 8)
-                                    {
-                                        double xa = Convert.ToDouble(trozos[6]);
-                                        double ya = Convert.ToDouble(trozos[7]);
-                                        plan.SetCurrentPosition(new Position(xa, ya));
-                                    }
-                                    nuevos.Add(plan);
-                                }
-                            }
-                        }
-                    }
-                    linea = F.ReadLine();
-                }
+                return -2;
             }
-            catch (FormatException)
-            {
-                resultado = -2;
-            }
-            catch (OverflowException)
-            {
-                resultado = -2;
-            }
-            catch (IOException)
-            {
-                resultado = -1;
-            }
-
-            if (F != null)
-            {
-                F.Close();
-            }
-
-            // Solo cambiamos la lista si todo el fichero estaba bien
-            if (resultado == 0)
-            {
-                vuelos = nuevos;
-                historial.Clear();
-            }
-            return resultado;
         }
         // Devuelve true si se ha podido guardar
         public bool GuardarFichero(string nombreFichero)
