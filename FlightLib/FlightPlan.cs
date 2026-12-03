@@ -269,7 +269,7 @@ namespace FlightLib
             Position pa = PosicionEnTiempo(inicio);
             Position pb = b.PosicionEnTiempo(inicio);
 
-            // Velocidad de cada uno en el tramo (si ya ha llegado, está parado)
+            // Velocidad de cada uno en el tramo (si ya ha llegado, está parado y vale 0)
             double vax = 0;
             double vay = 0;
             double vbx = 0;
@@ -285,22 +285,22 @@ namespace FlightLib
                 vby = b.GetVelocidadY();
             }
 
-            // Posición y velocidad de b respecto a este avión
+            // Posición y velocidad de b vistas desde este avión
             double px = pb.GetX() - pa.GetX();
             double py = pb.GetY() - pa.GetY();
             double vx = vbx - vax;
             double vy = vby - vay;
 
-            // d²(s) = (px + vx·s)² + (py + vy·s)²
-            // Derivada: 2·(px + vx·s)·vx + 2·(py + vy·s)·vy = 0  ->  s = -(px·vx + py·vy) / (vx² + vy²)
+            // La distancia al cuadrado después de s minutos es (px + vx * s) al cuadrado + (py + vy * s) al cuadrado.
+            // Si derivamos e igualamos a 0, sale s = -(px * vx + py * vy) / (vx * vx + vy * vy)
             double s = 0;
-            double v2 = vx * vx + vy * vy;
-            if (v2 > 0)
+            double velocidadRelativa = vx * vx + vy * vy;
+            if (velocidadRelativa > 0)   // si es 0, van igual y la distancia no cambia: nos quedamos con s = 0
             {
-                s = -(px * vx + py * vy) / v2;
+                s = -(px * vx + py * vy) / velocidadRelativa;
             }
 
-            // El mínimo tiene que caer dentro del tramo
+            // El instante tiene que estar dentro del tramo
             if (s < 0)
             {
                 s = 0;
@@ -315,14 +315,22 @@ namespace FlightLib
         // Calcula cuándo y a qué distancia pasarán más cerca este avión y b
         private void CalcularMinimo(FlightPlan b)
         {
-            double primeraLlegada = Math.Min(TiempoHastaLlegada(), b.TiempoHastaLlegada());
-            double ultimaLlegada = Math.Max(TiempoHastaLlegada(), b.TiempoHastaLlegada());
+            // Miramos cuál de los dos llega antes y cuál después
+            double llegadaA = TiempoHastaLlegada();
+            double llegadaB = b.TiempoHastaLlegada();
+            double primeraLlegada = llegadaA;
+            double ultimaLlegada = llegadaB;
+            if (llegadaB < llegadaA)
+            {
+                primeraLlegada = llegadaB;
+                ultimaLlegada = llegadaA;
+            }
 
-            // Tramo 1: desde ahora hasta que llega el primero
+            // Tramo 1: desde ahora hasta que llega el primero (se mueven los dos)
             minimoTiempo = MinimoEnTramo(b, 0, primeraLlegada);
             minimoDistancia = PosicionEnTiempo(minimoTiempo).Distancia(b.PosicionEnTiempo(minimoTiempo));
 
-            // Tramo 2: desde que llega el primero hasta que llega el segundo
+            // Tramo 2: desde que llega el primero hasta que llega el segundo (uno ya está parado)
             double t2 = MinimoEnTramo(b, primeraLlegada, ultimaLlegada);
             double d2 = PosicionEnTiempo(t2).Distancia(b.PosicionEnTiempo(t2));
             if (d2 < minimoDistancia)
@@ -352,70 +360,7 @@ namespace FlightLib
             return DistanciaMinima(b) < distanciaSeguridad;
         }
 
-        // Calcula con la derivada las velocidades de este avión con las que pasaría justo a la distancia de seguridad del avión b (una frenando y otra acelerando).
-        public List<double> VelocidadesSinConflicto(FlightPlan b, double D)
-        {
-            List<double> resultado = new List<double>();
-
-            double hipotenusa = currentPosition.Distancia(finalPosition);
-            if (hipotenusa == 0)
-            {
-                return resultado; // ya ha llegado: cambiar su velocidad no sirve
-            }
-
-            // u = dirección de este avión (vector de módulo 1)
-            double ux = (finalPosition.GetX() - currentPosition.GetX()) / hipotenusa;
-            double uy = (finalPosition.GetY() - currentPosition.GetY()) / hipotenusa;
-
-            // P = posición relativa (este - b) y vB = velocidad del otro avión
-            double px = currentPosition.GetX() - b.currentPosition.GetX();
-            double py = currentPosition.GetY() - b.currentPosition.GetY();
-            double vbx = b.GetVelocidadX();
-            double vby = b.GetVelocidadY();
-
-            // Con k = nueva velocidad / 60, la velocidad relativa es V = k·u - vB.
-            // Con la derivada sale t* = -(P·V)/|V|² y la distancia mínima d_min² = (P×V)² / |V|².
-            // Si pedimos d_min = D queda una ecuación de segundo grado en k: a·k² + bb·k + c = 0
-            double c1 = px * uy - py * ux;      // P×u
-            double c0 = px * vby - py * vbx;    // P×vB
-            double uv = ux * vbx + uy * vby;    // u·vB
-            double vb2 = vbx * vbx + vby * vby; // |vB|²
-
-            double a = c1 * c1 - D * D;
-            double bb = 2 * (D * D * uv - c1 * c0);
-            double c = c0 * c0 - D * D * vb2;
-
-            // Soluciones de la ecuación de segundo grado
-            List<double> soluciones = new List<double>();
-            if (a != 0)
-            {
-                double discriminante = bb * bb - 4 * a * c;
-                if (discriminante >= 0)
-                {
-                    soluciones.Add((-bb + Math.Sqrt(discriminante)) / (2 * a));
-                    soluciones.Add((-bb - Math.Sqrt(discriminante)) / (2 * a));
-                }
-            }
-            else if (bb != 0)
-            {
-                soluciones.Add(-c / bb);
-            }
-
-            // Pasamos k a velocidad y probamos un 1% por debajo y por encima para no quedarnos justo en D
-            for (int i = 0; i < soluciones.Count; i++)
-            {
-                double v = soluciones[i] * 60;
-                if (VelocidadValida(v * 0.99))
-                {
-                    resultado.Add(v * 0.99);
-                }
-                if (VelocidadValida(v * 1.01))
-                {
-                    resultado.Add(v * 1.01);
-                }
-            }
-            return resultado;
-        }
+        
 
         public void EscribeConsola()
         // escribe en consola los datos del plan de vuelo

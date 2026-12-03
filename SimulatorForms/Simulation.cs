@@ -31,10 +31,6 @@ namespace SimulatorForms
             ActualizarEstado();
         }
 
-        private void Simulation_Load(object sender, EventArgs e)
-        {
-        }
-
         // Aspecto de la ventana: cabecera, botones con icono y tabla con los colores del programa
         private void AplicarEstilo()
         {
@@ -134,8 +130,10 @@ namespace SimulatorForms
                 int a = lista.GetConflictoA();
                 int b = lista.GetConflictoB();
                 DialogResult respuesta = MessageBox.Show(
-                    string.Format("Los vuelos {0} y {1} entrarán en conflicto: se acercarán a {2:F2} (la distancia de seguridad es {3:F2}) dentro de {4:F1} ciclos.\n\n¿Quieres que te proponga cambios de velocidad?",
-                        lista.GetFlightPlan(a).GetId(), lista.GetFlightPlan(b).GetId(), lista.GetConflictoDistancia(), distanciaSeguridad, lista.GetConflictoTiempo() / tiempoCiclo),
+                    "Los vuelos " + lista.GetFlightPlan(a).GetId() + " y " + lista.GetFlightPlan(b).GetId()
+                    + " entrarán en conflicto: se acercarán a " + lista.GetConflictoDistancia().ToString("F2")
+                    + " (la distancia de seguridad es " + distanciaSeguridad.ToString("F2") + ") dentro de "
+                    + (lista.GetConflictoTiempo() / tiempoCiclo).ToString("F1") + " ciclos.\n\n¿Quieres que te proponga cambios de velocidad?",
                     "Conflicto detectado", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
                 if (respuesta == DialogResult.Yes)
@@ -154,7 +152,7 @@ namespace SimulatorForms
             panelSimulacion.Invalidate();   // al repintar, las elipses en conflicto salen en rojo
             ActualizarEstado();
 
-            if (lista.TodosHanLlegado())
+            if (lista.TodosHanLlegado() == true)
             {
                 MessageBox.Show("Todos los vuelos han llegado a su destino.");
             }
@@ -169,8 +167,8 @@ namespace SimulatorForms
             int q = lista.GetParejaB();
             if (p >= 0)
             {
-                labelDistancia.Text = string.Format("Pareja más cercana: {0} y {1} (distancia {2:F2})",
-                    lista.GetFlightPlan(p).GetId(), lista.GetFlightPlan(q).GetId(), dActual);
+                labelDistancia.Text = "Pareja más cercana: " + lista.GetFlightPlan(p).GetId() + " y " + lista.GetFlightPlan(q).GetId()
+                    + " (distancia " + dActual.ToString("F2") + ")";
             }
             if (lista.HayConflicto(distanciaSeguridad))
             {
@@ -181,8 +179,9 @@ namespace SimulatorForms
             {
                 int a = lista.GetConflictoA();
                 int b = lista.GetConflictoB();
-                labelEstado.Text = string.Format("Aviso: {0} y {1} entrarán en conflicto (dist. mínima {2:F2} dentro de {3:F1} ciclos)",
-                    lista.GetFlightPlan(a).GetId(), lista.GetFlightPlan(b).GetId(), lista.GetConflictoDistancia(), lista.GetConflictoTiempo() / tiempoCiclo);
+                labelEstado.Text = "Aviso: " + lista.GetFlightPlan(a).GetId() + " y " + lista.GetFlightPlan(b).GetId()
+                    + " entrarán en conflicto (dist. mínima " + lista.GetConflictoDistancia().ToString("F2")
+                    + " dentro de " + (lista.GetConflictoTiempo() / tiempoCiclo).ToString("F1") + " ciclos)";
                 labelEstado.ForeColor = Color.DarkOrange;
             }
             else
@@ -279,7 +278,7 @@ namespace SimulatorForms
             {
                 if (despues[i] != antes[i])
                 {
-                    texto = texto + string.Format("{0}: {1:F2} -> {2:F2}\n", lista.GetFlightPlan(i).GetId(), antes[i], despues[i]);
+                    texto = texto + lista.GetFlightPlan(i).GetId() + ": " + antes[i].ToString("F2") + " -> " + despues[i].ToString("F2") + "\n";
                 }
             }
 
@@ -305,7 +304,7 @@ namespace SimulatorForms
             }
             else
             {
-                lista.SetVelocidades(antes);   // ha dicho que no: volvemos a las velocidades de antes
+                lista.SetVelocidades(antes);   // Ha dicho que no: volvemos a las velocidades de antes
             }
         }
         private void buttonDetener_Click(object sender, EventArgs e)
@@ -319,10 +318,10 @@ namespace SimulatorForms
         {
             lista.Mover(tiempoCiclo);
             ColocarAviones();
-            panelSimulacion.Invalidate();   // al repintar, las elipses en conflicto salen en rojo
+            panelSimulacion.Invalidate();   // Al repintar, las elipses en conflicto salen en rojo
             ActualizarEstado();
 
-            if (lista.TodosHanLlegado())
+            if (lista.TodosHanLlegado() == true)
             {
                 timerSimulacion.Stop();
                 buttonIniciar.Enabled = true;
@@ -351,9 +350,13 @@ namespace SimulatorForms
             {
                 int a = lista.GetConflictoA();
                 int b = lista.GetConflictoB();
-                DialogResult respuesta = MessageBox.Show(string.Format("Los vuelos {0} y {1} SÍ entrarán en conflicto.\nDistancia mínima: {2:F2}\nDentro de {3:F1} ciclos.\n\n¿Quieres que te proponga cambios de velocidad?",
-                    lista.GetFlightPlan(a).GetId(), lista.GetFlightPlan(b).GetId(), lista.GetConflictoDistancia(), lista.GetConflictoTiempo() / tiempoCiclo),
+                DialogResult respuesta = MessageBox.Show(
+                    "Los vuelos " + lista.GetFlightPlan(a).GetId() + " y " + lista.GetFlightPlan(b).GetId()
+                    + " SÍ entrarán en conflicto.\nDistancia mínima: " + lista.GetConflictoDistancia().ToString("F2")
+                    + "\nDentro de " + (lista.GetConflictoTiempo() / tiempoCiclo).ToString("F1")
+                    + " ciclos.\n\n¿Quieres que te proponga cambios de velocidad?",
                     "Comprobación de conflicto", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
                 if (respuesta == DialogResult.Yes)
                 {
                     ProponerCambiosVelocidad();
@@ -366,7 +369,8 @@ namespace SimulatorForms
             }
         }
 
-        private void Restart_Click(object sender, EventArgs e)
+        // Vuelve a poner los aviones al principio, para la simulación y actualiza la pantalla
+        private void Reiniciar()
         {
             timerSimulacion.Stop();
             lista.Restart();
@@ -379,6 +383,12 @@ namespace SimulatorForms
 
             panelSimulacion.Invalidate();
             ActualizarEstado();
+        }
+
+        // Botón Restart
+        private void Restart_Click(object sender, EventArgs e)
+        {
+            Reiniciar();
         }
 
         private void CargarTablaVelocidades()
@@ -396,7 +406,7 @@ namespace SimulatorForms
         {
             lista.RestaurarVelocidadesIniciales();
             CargarTablaVelocidades();
-            Restart_Click(null, null);
+            Reiniciar();
 
         }
         // Cuando el usuario cambia una velocidad en la tabla: la aplica y reinicia la simulación
@@ -420,15 +430,10 @@ namespace SimulatorForms
                     MessageBox.Show("La velocidad tiene que ser mayor que 0 y como máximo " + plan.GetVelocidadMaxima() + ".");
                 }
             }
-            catch (FormatException)
+            catch (Exception)   // Letras, números enormes, etc.
             {
                 valida = false;
-                MessageBox.Show("La velocidad tiene que ser un número.");
-            }
-            catch (OverflowException)
-            {
-                valida = false;
-                MessageBox.Show("La velocidad es demasiado grande.");
+                MessageBox.Show("La velocidad tiene que ser un número mayor que 0 y como máximo " + plan.GetVelocidadMaxima() + ".");
             }
 
             // En la celda se queda la velocidad que tiene el vuelo (la nueva o, si era mala, la de antes)
@@ -436,12 +441,8 @@ namespace SimulatorForms
 
             if (valida == true)
             {
-                Restart_Click(null, null);   // los aviones vuelven al principio con la velocidad nueva
+                Reiniciar();   // Los aviones vuelven al principio con la velocidad nueva
             }
-        }
-        private void label2_Click(object sender, EventArgs e)
-        {
-
         }
 
         // Guarda los vuelos, con su posición actual, en el fichero "vuelos_guardados.txt"

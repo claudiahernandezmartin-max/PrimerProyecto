@@ -52,7 +52,7 @@ namespace SimulatorForms
             int estado = gestor.Comprobar();
             if (estado == -1)
             {
-                MessageBox.Show("No se encuentra el fichero usuarios.db. Se ha borrado o cambiado de nombre.");
+                MessageBox.Show("No se encuentra el fichero usuarios.db o no se puede abrir. Se ha borrado, cambiado de nombre o está dañado.");
                 Close();
             }
             else if (estado == -2)

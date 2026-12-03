@@ -59,14 +59,31 @@ namespace FlightLib
         // Devuelve 0 si va bien, -1 si no existe, -2 si hay datos mal escritos y -3 si hay una velocidad <= 0
         public int CargarFichero(string nombreFichero)
         {
-            List<FlightPlan> nuevos = new List<FlightPlan>();   // solo cambiamos la lista si todo el fichero está bien
+            // 1. Leemos todas las líneas y cerramos el fichero enseguida
+            List<string> lineas = new List<string>();
             try
             {
                 StreamReader r = new StreamReader(nombreFichero);
                 string linea = r.ReadLine();
                 while (linea != null)
                 {
-                    string[] trozos = linea.Split(' ');
+                    lineas.Add(linea.Trim());   // Trim quita los espacios del principio y del final
+                    linea = r.ReadLine();
+                }
+                r.Close();
+            }
+            catch (Exception)
+            {
+                return -1;
+            }
+
+            // 2. Convertimos cada línea en un vuelo. Solo cambiamos la lista si todo el fichero está bien
+            List<FlightPlan> nuevos = new List<FlightPlan>();
+            try
+            {
+                for (int i = 0; i < lineas.Count; i++)
+                {
+                    string[] trozos = lineas[i].Split(' ');
                     if (trozos.Length == 6 || trozos.Length == 8)
                     {
                         double velocidad = Convert.ToDouble(trozos[5]);
@@ -74,7 +91,6 @@ namespace FlightLib
                                                          Convert.ToDouble(trozos[3]), Convert.ToDouble(trozos[4]), velocidad);
                         if (plan.VelocidadValida(velocidad) == false)
                         {
-                            r.Close();
                             return -3;
                         }
 
@@ -85,50 +101,38 @@ namespace FlightLib
                         }
                         nuevos.Add(plan);
                     }
-                    else if (linea != "")   // las líneas vacías se saltan; las demás están mal
+                    else if (lineas[i] != "")   // las líneas vacías se saltan; las demás están mal
                     {
-                        r.Close();
                         return -2;
                     }
-                    linea = r.ReadLine();
                 }
-                r.Close();
-
-                vuelos = nuevos;
-                historial.Clear();
-                return 0;
             }
-            catch (FileNotFoundException)
-            {
-                return -1;
-            }
-            catch (Exception)   // letras, números enormes o cualquier otro error al leer
+            catch (Exception)   // letras, números enormes, etc.
             {
                 return -2;
             }
+
+            vuelos = nuevos;
+            historial.Clear();
+            return 0;
         }
         // Devuelve true si se ha podido guardar
         public bool GuardarFichero(string nombreFichero)
         {
             try
             {
-                StreamWriter W = new StreamWriter(nombreFichero);
+                StreamWriter w = new StreamWriter(nombreFichero);
                 for (int i = 0; i < vuelos.Count; i++)
                 {
                     FlightPlan p = vuelos[i];
-                    string linea = p.GetId() + " " + p.GetInitialPosition().GetX() + " " + p.GetInitialPosition().GetY()
+                    w.WriteLine(p.GetId() + " " + p.GetInitialPosition().GetX() + " " + p.GetInitialPosition().GetY()
                         + " " + p.GetFinalPosition().GetX() + " " + p.GetFinalPosition().GetY() + " " + p.GetVelocidad()
-                        + " " + p.GetCurrentPosition().GetX() + " " + p.GetCurrentPosition().GetY();
-                    W.WriteLine(linea);
+                        + " " + p.GetCurrentPosition().GetX() + " " + p.GetCurrentPosition().GetY());
                 }
-                W.Close();
+                w.Close();   // sin Close el fichero se queda vacío
                 return true;
             }
-            catch (IOException)
-            {
-                return false;
-            }
-            catch (UnauthorizedAccessException)
+            catch (Exception)
             {
                 return false;
             }
@@ -137,7 +141,7 @@ namespace FlightLib
         // Mueve un ciclo todos los vuelos que no han llegado, pero antes de mover guarda las posiciones en el historial para poder deshacer
         public void Mover(double tiempo)
         {
-            if (TodosHanLlegado())
+            if (TodosHanLlegado() == true)
             {
                 return; // no hay nada que mover ni que guardar
             }
@@ -182,8 +186,10 @@ namespace FlightLib
         {
             for (int i = 0; i < vuelos.Count; i++)
             {
-                if (!vuelos[i].HasArrived())
+                if (vuelos[i].HasArrived() == false)
+                {
                     return false;
+                }
             }
             return true;
         }
@@ -237,12 +243,15 @@ namespace FlightLib
 
         // Devuelve true si ahora mismo hay algún vuelo en conflicto
         public bool HayConflicto(double D)
-        { 
-            for (int i = 0; i < vuelos.Count; i++) if (EnConflicto(i, D))
-            { 
-                return true;
+        {
+            for (int i = 0; i < vuelos.Count; i++)
+            {
+                if (EnConflicto(i, D) == true)
+                {
+                    return true;
+                }
             }
-            return false; 
+            return false;
         }
 
         // Busca la primera pareja de vuelos que entrará en conflicto si siguen como van
@@ -329,44 +338,51 @@ namespace FlightLib
         {
             double original = vuelos[f].GetVelocidad();
             int mejorConflictos = ConflictosDe(f, D, hasta);
-            double mejorVelocidad = -1;
+            double mejorVelocidad = -1;   // -1 = todavía no hemos encontrado ninguna mejor
 
-            for (int j = 0; j < vuelos.Count; j++)
+            double paso = 0.5;
+            while (paso < vuelos[f].GetVelocidadMaxima() && mejorConflictos > 0)
             {
-                if (j != f)
+                // Probamos frenando (SetVelocidad devuelve false si la velocidad no está permitida)
+                if (vuelos[f].SetVelocidad(original - paso) == true)
                 {
-                    List<double> candidatas = vuelos[f].VelocidadesSinConflicto(vuelos[j], D);
-                    for (int k = 0; k < candidatas.Count; k++)
+                    int conflictosFrenando = ConflictosDe(f, D, hasta);
+                    if (conflictosFrenando < mejorConflictos)
                     {
-                        vuelos[f].SetVelocidad(candidatas[k]);  // probamos esta velocidad
-                        int n = ConflictosDe(f, D, hasta);
-                        vuelos[f].SetVelocidad(original);       // y dejamos la que había
-
-                        bool menosConflictos = n < mejorConflictos;
-                        bool cambiaMenos = n == mejorConflictos && mejorVelocidad > 0
-                            && Math.Abs(candidatas[k] - original) < Math.Abs(mejorVelocidad - original);
-
-                        if (menosConflictos || cambiaMenos)
-                        {
-                            mejorConflictos = n;
-                            mejorVelocidad = candidatas[k];
-                        }
+                        mejorConflictos = conflictosFrenando;
+                        mejorVelocidad = original - paso;
                     }
                 }
+
+                // Probamos acelerando
+                if (vuelos[f].SetVelocidad(original + paso) == true)
+                {
+                    int conflictosAcelerando = ConflictosDe(f, D, hasta);
+                    if (conflictosAcelerando < mejorConflictos)
+                    {
+                        mejorConflictos = conflictosAcelerando;
+                        mejorVelocidad = original + paso;
+                    }
+                }
+
+                paso = paso + 0.5;
             }
 
+            // Dejamos la mejor velocidad que hemos encontrado o, si no hay ninguna mejor, la que tenía
             if (mejorVelocidad > 0)
             {
                 vuelos[f].SetVelocidad(mejorVelocidad);
                 return true;
             }
+            vuelos[f].SetVelocidad(original);
             return false;
         }
 
-        // Propone velocidades para quitar todos los conflictos que se puedan
+        // Propone velocidades nuevas para quitar todos los conflictos que se puedan.
+        // Recibe la distancia de seguridad. Devuelve cuántos conflictos quedan sin resolver
         public int ResolverConflictos(double D)
         {
-            // Paso 1: en orden
+            // Primera vuelta: cada vuelo intenta no tener conflicto con los que van antes que él en la lista
             for (int k = 1; k < vuelos.Count; k++)
             {
                 if (ConflictosDe(k, D, k) > 0)
@@ -375,19 +391,19 @@ namespace FlightLib
                 }
             }
 
-            // Paso 2: repasar lo que quede, mientras se consiga arreglar algo
+            // Después, mientras se consiga arreglar algo, repasamos las parejas que siguen en conflicto.
+            // Siempre acaba: cada cambio deja menos conflictos que antes y no pueden bajar de 0
             bool hayCambios = true;
-            int pasada = 0;
-            while (hayCambios == true && pasada < 10)
+            while (hayCambios == true)
             {
                 hayCambios = false;
                 for (int i = 0; i < vuelos.Count; i++)
                 {
                     for (int j = i + 1; j < vuelos.Count; j++)
                     {
-                        if (vuelos[i].HabraConflicto(vuelos[j], D))
+                        if (vuelos[i].HabraConflicto(vuelos[j], D) == true)
                         {
-                            // Primero probamos con el segundo vuelo y, si no, con el primero
+                            // Primero probamos cambiando el segundo vuelo y, si no se puede, el primero
                             if (MejorarVuelo(j, D, vuelos.Count) == true)
                             {
                                 hayCambios = true;
@@ -399,7 +415,6 @@ namespace FlightLib
                         }
                     }
                 }
-                pasada++;
             }
             return ContarConflictosFuturos(D);
         }
@@ -409,14 +424,14 @@ namespace FlightLib
         {
             parejaA = -1;
             parejaB = -1;
-            double minima = double.MaxValue;
+            double minima = -1;   // -1 = todavía no hemos mirado ninguna pareja
 
             for (int i = 0; i < vuelos.Count; i++)
             {
                 for (int j = i + 1; j < vuelos.Count; j++)
                 {
                     double d = vuelos[i].GetCurrentPosition().Distancia(vuelos[j].GetCurrentPosition());
-                    if (d < minima)
+                    if (minima == -1 || d < minima)
                     {
                         minima = d;
                         parejaA = i;

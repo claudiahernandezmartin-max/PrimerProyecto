@@ -34,15 +34,18 @@
             // 
             // dataGridViewVuelos
             // 
+            this.dataGridViewVuelos.AllowUserToAddRows = false;
             this.dataGridViewVuelos.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridViewVuelos.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dataGridViewVuelos.Location = new System.Drawing.Point(0, 0);
             this.dataGridViewVuelos.Name = "dataGridViewVuelos";
+            this.dataGridViewVuelos.ReadOnly = true;
             this.dataGridViewVuelos.RowHeadersWidth = 51;
             this.dataGridViewVuelos.RowTemplate.Height = 24;
+            this.dataGridViewVuelos.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dataGridViewVuelos.Size = new System.Drawing.Size(800, 450);
             this.dataGridViewVuelos.TabIndex = 0;
-            this.dataGridViewVuelos.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridViewVols_CellContentClick);
+            this.dataGridViewVuelos.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.DataGridViewVuelos_CellClick);
             // 
             // FlightDataForm
             // 

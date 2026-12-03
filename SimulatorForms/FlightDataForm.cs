@@ -36,39 +36,34 @@ namespace SimulatorForms
             estilo.PonerCabecera(this, "Datos de vuelo", "Pulsa un vuelo para ver sus distancias", false);
         }
 
+        // Rellena la tabla con los datos de todos los vuelos (como el grid del BLO2)
         private void CargarDatos()
         {
-            DataTable tabla = new DataTable();
-            tabla.Columns.Add("Identificador");
-            tabla.Columns.Add("Compañía");
-            tabla.Columns.Add("Velocidad");
-            tabla.Columns.Add("Posición Actual");
-            tabla.Columns.Add("Ha llegado");
+            dataGridViewVuelos.ColumnCount = 5;
+            dataGridViewVuelos.Columns[0].HeaderText = "Identificador";
+            dataGridViewVuelos.Columns[1].HeaderText = "Compañía";
+            dataGridViewVuelos.Columns[2].HeaderText = "Velocidad";
+            dataGridViewVuelos.Columns[3].HeaderText = "Posición actual";
+            dataGridViewVuelos.Columns[4].HeaderText = "Ha llegado";
 
-            int i = 0;
-            while (i < lista.GetNumber())
+            dataGridViewVuelos.RowCount = lista.GetNumber();   // tantas filas como vuelos
+            for (int j = 0; j < lista.GetNumber(); j++)
             {
-                FlightPlan plan = lista.GetFlightPlan(i);
+                FlightPlan plan = lista.GetFlightPlan(j);
+
                 string llegado = "No";
-                if (plan.HasArrived())
+                if (plan.HasArrived() == true)
                 {
                     llegado = "Sí";
                 }
-                tabla.Rows.Add(
-                    plan.GetId(),
-                    plan.GetCompania(),
-                    plan.GetVelocidad().ToString("F2"),
-                    string.Format("({0:F2}, {1:F2})", plan.GetCurrentPosition().GetX(), plan.GetCurrentPosition().GetY()),
-                    llegado
-                );
-                i++;
-            }
-            dataGridViewVuelos.DataSource = tabla;
-            dataGridViewVuelos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dataGridViewVuelos.ReadOnly = true;
-            dataGridViewVuelos.AllowUserToAddRows = false;
 
-            dataGridViewVuelos.CellClick += DataGridViewVuelos_CellClick;
+                dataGridViewVuelos.Rows[j].Cells[0].Value = plan.GetId();
+                dataGridViewVuelos.Rows[j].Cells[1].Value = plan.GetCompania();
+                dataGridViewVuelos.Rows[j].Cells[2].Value = plan.GetVelocidad().ToString("F2");
+                dataGridViewVuelos.Rows[j].Cells[3].Value = "(" + plan.GetCurrentPosition().GetX().ToString("F2") + ", "
+                                                           + plan.GetCurrentPosition().GetY().ToString("F2") + ")";
+                dataGridViewVuelos.Rows[j].Cells[4].Value = llegado;
+            }
         }
 
         private void DataGridViewVuelos_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -78,11 +73,6 @@ namespace SimulatorForms
                 DistanceForm df = new DistanceForm(lista, e.RowIndex);
                 df.ShowDialog();
             }
-        }
-
-        // Evento creado por el diseñador (no hace nada)
-        private void dataGridViewVols_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
         }
     }
 }

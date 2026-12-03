@@ -11,136 +11,116 @@ namespace FlightLib
 {
     public class GestionUsuarios
     {
-        string fichero; // ruta del fichero de la base de datos
-        public GestionUsuarios(string usuarios)
+        string fichero;
+        SQLiteConnection cnx;        
+
+        // Constructor. Recibe la ruta del fichero de la base de datos
+        public GestionUsuarios(string fichero)
         {
-            this.fichero = usuarios;
+            this.fichero = fichero;
         }
 
-        // Abre la conexión con la base de datos y la devuelve
-        private SQLiteConnection Conectar()
+        // Abre la base de datos sin crearla si no existe. Devuelve 0 si se ha abierto y -1 si no existe o no se puede abrir
+        private int Abrir()
         {
-            SQLiteConnection conexion = new SQLiteConnection("Data Source=" + fichero + ";Version=3;");
-            conexion.Open();
-            return conexion;
+            try
+            {
+                cnx = new SQLiteConnection("Data Source=" + fichero + ";FailIfMissing=True");
+                cnx.Open();
+                return 0;
+            }
+            catch (Exception)
+            {
+                return -1;
+            }
+        }
+
+        private void Cerrar()
+        {
+            cnx.Close();
         }
 
         // Comprueba que la base de datos existe y tiene la tabla usuarios
+        // Devuelve 0 si está bien, -1 si no existe o no se puede abrir y -2 si no tiene la tabla o está dañada
         public int Comprobar()
         {
-            // SQLite crea un fichero vacío si no existe, por eso lo miramos antes
-            if (!File.Exists(fichero))
+            if (Abrir() == -1)
             {
-                //No existe el fichero
                 return -1;
             }
-
-            int resultado;
-            SQLiteConnection conexion = null;
             try
             {
-                conexion = Conectar();
-                //Selecciona, cuenta y lo hace desde la tabla de usuarios del fichero
-                SQLiteCommand consulta = new SQLiteCommand("SELECT * FROM usuarios", conexion);
-                SQLiteDataAdapter adaptador = new SQLiteDataAdapter(consulta);
-                DataTable tabla = new DataTable();
-                adaptador.Fill(tabla);
-                resultado = 0;
+                DataTable dt = new DataTable();
+                SQLiteDataAdapter adp = new SQLiteDataAdapter("SELECT * FROM usuarios", cnx);
+                adp.Fill(dt);
+                Cerrar();
+                return 0;
             }
-            catch (SQLiteException)
+            catch (Exception)
             {
-                //Existe pero esta mal
-                resultado = -2;
+                Cerrar();
+                return -2;
             }
-            if (conexion != null)
-            {
-                conexion.Close();
-            }
-            return resultado;
         }
 
-        // Comprueba si el usuario y la contraseña son correctos. Devuelve 1 si son correctos, 0 si no, -1 si no existe la base de datos y -2 si hay un error
+        // Comprueba si el usuario y la contraseña son correctos
         public int Login(string usuario, string password)
         {
-            if (File.Exists(fichero) == false)
+            if (Abrir() == -1)
             {
                 return -1;
             }
-
-            int resultado;
-            SQLiteConnection conexion = null;
             try
             {
-                conexion = Conectar();
-
+                DataTable dt = new DataTable();
                 string sql = "SELECT * FROM usuarios WHERE nombre = '" + usuario + "' AND password = '" + password + "'";
-                SQLiteCommand consulta = new SQLiteCommand(sql, conexion);
-                SQLiteDataAdapter adaptador = new SQLiteDataAdapter(consulta);
-                DataTable tabla = new DataTable();
-                adaptador.Fill(tabla);
-
-                if (tabla.Rows.Count == 1)
+                SQLiteDataAdapter adp = new SQLiteDataAdapter(sql, cnx);
+                adp.Fill(dt);
+                Cerrar();
+                if (dt.Rows.Count == 1)
                 {
-                    resultado = 1;
+                    return 1;
                 }
-                else
-                {
-                    resultado = 0;
-                }
+                return 0;
             }
-            catch (SQLiteException)
+            catch (Exception)
             {
-                resultado = -2;
+                Cerrar();
+                return -2;
             }
-            if (conexion != null)
-            {
-                conexion.Close();
-            }
-            return resultado;
         }
 
-        // Registra un usuario nuevo. Devuelve 0 si se ha registrado, 1 si el usuario ya existe, -1 si no existe la base de datos y -2 si hay un error
+        // Registra un usuario nuevo
+        // Devuelve 0 si se ha registrado, 1 si ya existe, -1 si no se puede abrir la base de datos y -2 si hay un error
         public int Registrar(string usuario, string password)
         {
-            if (File.Exists(fichero) == false)
+            if (Abrir() == -1)
             {
                 return -1;
             }
-
-            int resultado;
-            SQLiteConnection conexion = null;
             try
             {
-                conexion = Conectar();
-
-                // Buscamos si ya existe alguien con ese nombre
+                DataTable dt = new DataTable();
                 string sql = "SELECT * FROM usuarios WHERE nombre = '" + usuario + "'";
-                SQLiteCommand buscar = new SQLiteCommand(sql, conexion);
-                SQLiteDataAdapter adaptador = new SQLiteDataAdapter(buscar);
-                DataTable tabla = new DataTable();
-                adaptador.Fill(tabla);
+                SQLiteDataAdapter adp = new SQLiteDataAdapter(sql, cnx);
+                adp.Fill(dt);
+                if (dt.Rows.Count > 0)
+                {
+                    Cerrar();
+                    return 1;
+                }
 
-                if (tabla.Rows.Count > 0)
-                {
-                    resultado = 1;
-                }
-                else
-                {
-                    sql = "INSERT INTO usuarios (nombre, password) VALUES ('" + usuario + "', '" + password + "')";
-                    SQLiteCommand insertar = new SQLiteCommand(sql, conexion);
-                    insertar.ExecuteNonQuery();
-                    resultado = 0;
-                }
+                sql = "INSERT INTO usuarios (nombre, password) VALUES ('" + usuario + "', '" + password + "')";
+                SQLiteCommand cmd = new SQLiteCommand(sql, cnx);
+                cmd.ExecuteNonQuery();
+                Cerrar();
+                return 0;
             }
-            catch (SQLiteException)
+            catch (Exception)
             {
-                resultado = -2;
+                Cerrar();
+                return -2;
             }
-            if (conexion != null)
-            {
-                conexion.Close();
-            }
-            return resultado;
         }
     }
 }
