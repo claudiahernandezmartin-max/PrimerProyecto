@@ -57,19 +57,28 @@ namespace FlightLib
 
         // Carga los vuelos del fichero (id xi yi xf yf velocidad y, si se guardó a mitad, xa ya)
         // Devuelve 0 si va bien, -1 si no existe, -2 si hay datos mal escritos y -3 si hay una velocidad <= 0
+        // Carga los vuelos del fichero (id compania xi yi xf yf velocidad y, si se guardó a mitad, xa ya)
+        // Recibe el nombre del fichero
+        // Devuelve 0 si va bien, -1 si no se puede abrir, -2 si hay datos mal escritos y -3 si hay una velocidad <= 0
         public int CargarFichero(string nombreFichero)
         {
-            if (File.Exists(nombreFichero) == false)
+            StreamReader F = null;
+            int resultado = 0;
+            List<FlightPlan> nuevos = new List<FlightPlan>();
+
+            // Primero abrimos el fichero: si falla, es que no existe o no se puede abrir
+            try
+            {
+                F = new StreamReader(nombreFichero);
+            }
+            catch (Exception)
             {
                 return -1;
             }
 
-            StreamReader F = null;
-            int resultado = 0;
-            List<FlightPlan> nuevos = new List<FlightPlan>();
+            // Ahora leemos línea a línea: cualquier fallo al leer o al convertir un número es un dato mal escrito
             try
             {
-                F = new StreamReader(nombreFichero);
                 string linea = F.ReadLine();
                 while (linea != null && resultado == 0)
                 {
@@ -78,19 +87,20 @@ namespace FlightLib
                     {
                         string[] trozos = linea.Split(' ');
 
-                        // 6 datos si es un fichero normal, 8 si se guardó con la posición actual
-                        if (trozos.Length != 6 && trozos.Length != 8)
+                        // 7 datos si es un fichero normal, 9 si se guardó con la posición actual
+                        if (trozos.Length != 7 && trozos.Length != 9)
                         {
                             resultado = -2;
                         }
                         else
                         {
                             string id = trozos[0];
-                            double xi = Convert.ToDouble(trozos[1]);
-                            double yi = Convert.ToDouble(trozos[2]);
-                            double xf = Convert.ToDouble(trozos[3]);
-                            double yf = Convert.ToDouble(trozos[4]);
-                            double velocidad = Convert.ToDouble(trozos[5]);
+                            string compania = trozos[1];
+                            double xi = Convert.ToDouble(trozos[2]);
+                            double yi = Convert.ToDouble(trozos[3]);
+                            double xf = Convert.ToDouble(trozos[4]);
+                            double yf = Convert.ToDouble(trozos[5]);
+                            double velocidad = Convert.ToDouble(trozos[6]);
 
                             // Velocidad 0 o negativa: no se permite
                             if (velocidad <= 0)
@@ -106,11 +116,13 @@ namespace FlightLib
                                 }
                                 else
                                 {
+                                    plan.SetCompania(compania);
+
                                     // El vuelo sigue desde donde estaba cuando se guardó
-                                    if (trozos.Length == 8)
+                                    if (trozos.Length == 9)
                                     {
-                                        double xa = Convert.ToDouble(trozos[6]);
-                                        double ya = Convert.ToDouble(trozos[7]);
+                                        double xa = Convert.ToDouble(trozos[7]);
+                                        double ya = Convert.ToDouble(trozos[8]);
                                         plan.SetCurrentPosition(new Position(xa, ya));
                                     }
                                     nuevos.Add(plan);
@@ -121,23 +133,12 @@ namespace FlightLib
                     linea = F.ReadLine();
                 }
             }
-            catch (FormatException)
+            catch (Exception)
             {
                 resultado = -2;
-            }
-            catch (OverflowException)
-            {
-                resultado = -2;
-            }
-            catch (IOException)
-            {
-                resultado = -1;
             }
 
-            if (F != null)
-            {
-                F.Close();
-            }
+            F.Close();
 
             // Solo cambiamos la lista si todo el fichero estaba bien
             if (resultado == 0)
@@ -147,31 +148,35 @@ namespace FlightLib
             }
             return resultado;
         }
-        // Devuelve true si se ha podido guardar
+
+        // Guarda los vuelos en el fichero (id compania xi yi xf yf velocidad xa ya), una línea por vuelo
+        // Recibe el nombre del fichero y devuelve true si se ha podido guardar
         public bool GuardarFichero(string nombreFichero)
         {
+            StreamWriter W = null;
+            bool resultado = true;
             try
             {
-                StreamWriter W = new StreamWriter(nombreFichero);
+                W = new StreamWriter(nombreFichero);
                 for (int i = 0; i < vuelos.Count; i++)
                 {
                     FlightPlan p = vuelos[i];
-                    string linea = p.GetId() + " " + p.GetInitialPosition().GetX() + " " + p.GetInitialPosition().GetY()
+                    string linea = p.GetId() + " " + p.GetCompania() + " " + p.GetInitialPosition().GetX() + " " + p.GetInitialPosition().GetY()
                         + " " + p.GetFinalPosition().GetX() + " " + p.GetFinalPosition().GetY() + " " + p.GetVelocidad()
                         + " " + p.GetCurrentPosition().GetX() + " " + p.GetCurrentPosition().GetY();
                     W.WriteLine(linea);
                 }
+            }
+            catch (Exception)
+            {
+                resultado = false;
+            }
+
+            if (W != null)
+            {
                 W.Close();
-                return true;
             }
-            catch (IOException)
-            {
-                return false;
-            }
-            catch (UnauthorizedAccessException)
-            {
-                return false;
-            }
+            return resultado;
         }
 
         // Mueve un ciclo todos los vuelos que no han llegado, pero antes de mover guarda las posiciones en el historial para poder deshacer
