@@ -16,6 +16,7 @@ namespace SimulatorForms
         int tamanoAvion = 32;   // lado en píxeles de cada PictureBox
         bool conflictoAvisado = false;   // para avisar del conflicto solo antes del primer paso
         Estilo estilo = new Estilo();   // colores y dibujos de la simulación
+        Grabacion grabacion = new Grabacion();   // caja negra: una foto por ciclo
         public Simulation(FlightPlanList lista, double distanciaSeguridad, double tiempoCiclo)
         {
             InitializeComponent();
@@ -28,6 +29,7 @@ namespace SimulatorForms
             CrearAviones();
             ColocarAviones();
             CargarTablaVelocidades();
+            EmpezarGrabacion();
             ActualizarEstado();
         }
 
@@ -48,6 +50,7 @@ namespace SimulatorForms
             estilo.PonerBotonConIcono(buttonDeshacer, "atras", false);
             estilo.PonerBotonConIcono(button1, "restart", false);
             estilo.PonerBotonConIcono(buttonGuardar, "guardar", false);
+            estilo.PonerBotonConIcono(buttonCajaNegra, "guardar", false);
             estilo.PonerBotonConIcono(buttonVelocidadesOriginales, "restart", false);
             estilo.PonerBotonConIcono(buttonVerDatos, "datos", false);
             estilo.PonerBotonConIcono(Conflicte, "alerta", false);
@@ -150,6 +153,7 @@ namespace SimulatorForms
         {
             AvisarConflictoAlEmpezar();
             lista.Mover(tiempoCiclo);
+            GrabarFoto();
             ColocarAviones();
             panelSimulacion.Invalidate();   // al repintar, las elipses en conflicto salen en rojo
             ActualizarEstado();
@@ -175,7 +179,7 @@ namespace SimulatorForms
             if (lista.HayConflicto(distanciaSeguridad))
             {
                 labelEstado.Text = "CONFLICTO Hay vuelos a menos de la distancia de seguridad";
-                labelEstado.ForeColor = Color.Red; 
+                labelEstado.ForeColor = Color.Red;
             }
             else if (lista.BuscarConflictoFuturo(distanciaSeguridad))
             {
@@ -318,6 +322,7 @@ namespace SimulatorForms
         private void timerSimulacion_Tick(object sender, EventArgs e)
         {
             lista.Mover(tiempoCiclo);
+            GrabarFoto();
             ColocarAviones();
             panelSimulacion.Invalidate();   // al repintar, las elipses en conflicto salen en rojo
             ActualizarEstado();
@@ -370,6 +375,7 @@ namespace SimulatorForms
         {
             timerSimulacion.Stop();
             lista.Restart();
+            EmpezarGrabacion();
             conflictoAvisado = false;   // al volver a empezar se vuelve a avisar
             ColocarAviones();
 
@@ -475,9 +481,59 @@ namespace SimulatorForms
                 return;
             }
 
+            grabacion.QuitarUltimaFoto();
             ColocarAviones();
             panelSimulacion.Invalidate();
             ActualizarEstado();
+        }
+
+        // Empieza una grabación nueva de la caja negra con la foto de cómo están los aviones ahora
+        private void EmpezarGrabacion()
+        {
+            grabacion.Empezar(lista);
+            grabacion.AnadirFoto(lista, lista.HayConflicto(distanciaSeguridad));
+        }
+
+        // Añade una foto a la caja negra, pero solo si algún avión se ha movido desde la última foto
+        private void GrabarFoto()
+        {
+            int ultima = grabacion.GetNumFotos() - 1;
+            bool seHaMovido = false;
+            int i = 0;
+            while (i < lista.GetNumber())
+            {
+                Position antes = grabacion.GetPosicion(ultima, i);
+                Position ahora = lista.GetFlightPlan(i).GetCurrentPosition();
+                if (antes == null || antes.GetX() != ahora.GetX() || antes.GetY() != ahora.GetY())
+                {
+                    seHaMovido = true;
+                }
+                i++;
+            }
+
+            if (seHaMovido == true)
+            {
+                grabacion.AnadirFoto(lista, lista.HayConflicto(distanciaSeguridad));
+            }
+        }
+
+        // Botón Guardar caja negra: guarda la simulación grabada en el fichero "caja_negra.txt"
+        private void buttonCajaNegra_Click(object sender, EventArgs e)
+        {
+            if (grabacion.GetNumFotos() < 2)
+            {
+                MessageBox.Show("Todavía no hay nada grabado: mueve los aviones primero.");
+                return;
+            }
+
+            if (grabacion.GuardarFichero("Todos los documentos\\caja_negra.txt") == true)
+            {
+                MessageBox.Show("Caja negra guardada (" + (grabacion.GetNumFotos() - 1) + " ciclos). Para verla: Menú → Ver caja negra.");
+            }
+            else
+            {
+                MessageBox.Show("No se ha podido guardar la caja negra.");
+            }
         }
     }
 }

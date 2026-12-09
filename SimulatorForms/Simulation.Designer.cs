@@ -51,6 +51,7 @@ namespace SimulatorForms
             this.labelDistancia = new System.Windows.Forms.Label();
             this.buttonGuardar = new System.Windows.Forms.Button();
             this.buttonDeshacer = new System.Windows.Forms.Button();
+            this.buttonCajaNegra = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewVelocidades)).BeginInit();
             this.SuspendLayout();
             // 
@@ -131,7 +132,6 @@ namespace SimulatorForms
             // 
             // labelEstado
             // 
-            this.labelEstado.AutoSize = false;
             this.labelEstado.Location = new System.Drawing.Point(730, 464);
             this.labelEstado.Name = "labelEstado";
             this.labelEstado.Size = new System.Drawing.Size(410, 84);
@@ -189,7 +189,6 @@ namespace SimulatorForms
             // 
             // labelDistancia
             // 
-            this.labelDistancia.AutoSize = false;
             this.labelDistancia.Location = new System.Drawing.Point(730, 432);
             this.labelDistancia.Name = "labelDistancia";
             this.labelDistancia.Size = new System.Drawing.Size(410, 24);
@@ -218,11 +217,22 @@ namespace SimulatorForms
             this.buttonDeshacer.UseVisualStyleBackColor = true;
             this.buttonDeshacer.Click += new System.EventHandler(this.buttonDeshacer_Click);
             // 
+            // buttonCajaNegra
+            // 
+            this.buttonCajaNegra.Location = new System.Drawing.Point(20, 599);
+            this.buttonCajaNegra.Name = "buttonCajaNegra";
+            this.buttonCajaNegra.Size = new System.Drawing.Size(234, 65);
+            this.buttonCajaNegra.TabIndex = 15;
+            this.buttonCajaNegra.Text = "Guardar caja negra";
+            this.buttonCajaNegra.UseVisualStyleBackColor = true;
+            this.buttonCajaNegra.Click += new System.EventHandler(this.buttonCajaNegra_Click);
+            // 
             // Simulation
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1160, 599);
+            this.ClientSize = new System.Drawing.Size(1160, 676);
+            this.Controls.Add(this.buttonCajaNegra);
             this.Controls.Add(this.buttonDeshacer);
             this.Controls.Add(this.buttonGuardar);
             this.Controls.Add(this.labelDistancia);
@@ -265,5 +275,6 @@ namespace SimulatorForms
         private Label labelDistancia;
         private Button buttonGuardar;
         private Button buttonDeshacer;
+        private Button buttonCajaNegra;
     }
 }

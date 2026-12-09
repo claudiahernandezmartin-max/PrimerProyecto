@@ -68,6 +68,12 @@
     <Compile Include="FlightDataForm.Designer.cs">
       <DependentUpon>FlightDataForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="ReproductorForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ReproductorForm.Designer.cs">
+      <DependentUpon>ReproductorForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Registro.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -126,6 +132,9 @@
     </Compile>
     <EmbeddedResource Include="Registro.resx">
       <DependentUpon>Registro.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ReproductorForm.resx">
+      <DependentUpon>ReproductorForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Simulation.resx">
       <DependentUpon>Simulation.cs</DependentUpon>

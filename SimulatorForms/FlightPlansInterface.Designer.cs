@@ -57,6 +57,10 @@
             this.AcceptButtonFlightplans = new System.Windows.Forms.Button();
             this.button1 = new System.Windows.Forms.Button();
             this.buttonOchoVuelos = new System.Windows.Forms.Button();
+            this.labelCompania2 = new System.Windows.Forms.Label();
+            this.labelCompania1 = new System.Windows.Forms.Label();
+            this.FP1_compania = new System.Windows.Forms.TextBox();
+            this.FP2_compania = new System.Windows.Forms.TextBox();
             this.SuspendLayout();
             // 
             // FlightPlan1Label
@@ -286,9 +290,9 @@
             // AcceptButtonFlightplans
             // 
             this.AcceptButtonFlightplans.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.AcceptButtonFlightplans.Location = new System.Drawing.Point(669, 586);
+            this.AcceptButtonFlightplans.Location = new System.Drawing.Point(669, 651);
             this.AcceptButtonFlightplans.Name = "AcceptButtonFlightplans";
-            this.AcceptButtonFlightplans.Size = new System.Drawing.Size(148, 51);
+            this.AcceptButtonFlightplans.Size = new System.Drawing.Size(162, 56);
             this.AcceptButtonFlightplans.TabIndex = 27;
             this.AcceptButtonFlightplans.Text = "Accept";
             this.AcceptButtonFlightplans.UseVisualStyleBackColor = true;
@@ -296,7 +300,7 @@
             // 
             // button1
             // 
-            this.button1.Location = new System.Drawing.Point(486, 581);
+            this.button1.Location = new System.Drawing.Point(476, 651);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(140, 56);
             this.button1.TabIndex = 28;
@@ -306,7 +310,7 @@
             // 
             // buttonOchoVuelos
             // 
-            this.buttonOchoVuelos.Location = new System.Drawing.Point(316, 581);
+            this.buttonOchoVuelos.Location = new System.Drawing.Point(306, 651);
             this.buttonOchoVuelos.Name = "buttonOchoVuelos";
             this.buttonOchoVuelos.Size = new System.Drawing.Size(112, 56);
             this.buttonOchoVuelos.TabIndex = 29;
@@ -314,11 +318,47 @@
             this.buttonOchoVuelos.UseVisualStyleBackColor = true;
             this.buttonOchoVuelos.Click += new System.EventHandler(this.button2_Click);
             // 
+            // labelCompania2
+            // 
+            this.labelCompania2.AutoSize = true;
+            this.labelCompania2.Location = new System.Drawing.Point(764, 555);
+            this.labelCompania2.Name = "labelCompania2";
+            this.labelCompania2.Size = new System.Drawing.Size(71, 17);
+            this.labelCompania2.TabIndex = 30;
+            this.labelCompania2.Text = "Compañia";
+            // 
+            // labelCompania1
+            // 
+            this.labelCompania1.AutoSize = true;
+            this.labelCompania1.Location = new System.Drawing.Point(160, 555);
+            this.labelCompania1.Name = "labelCompania1";
+            this.labelCompania1.Size = new System.Drawing.Size(71, 17);
+            this.labelCompania1.TabIndex = 31;
+            this.labelCompania1.Text = "Compañia";
+            // 
+            // FP1_compania
+            // 
+            this.FP1_compania.Location = new System.Drawing.Point(306, 549);
+            this.FP1_compania.Name = "FP1_compania";
+            this.FP1_compania.Size = new System.Drawing.Size(242, 22);
+            this.FP1_compania.TabIndex = 32;
+            // 
+            // FP2_compania
+            // 
+            this.FP2_compania.Location = new System.Drawing.Point(906, 555);
+            this.FP2_compania.Name = "FP2_compania";
+            this.FP2_compania.Size = new System.Drawing.Size(242, 22);
+            this.FP2_compania.TabIndex = 33;
+            // 
             // FlightPlansInterface
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1369, 791);
+            this.Controls.Add(this.FP2_compania);
+            this.Controls.Add(this.FP1_compania);
+            this.Controls.Add(this.labelCompania1);
+            this.Controls.Add(this.labelCompania2);
             this.Controls.Add(this.buttonOchoVuelos);
             this.Controls.Add(this.button1);
             this.Controls.Add(this.AcceptButtonFlightplans);
@@ -387,5 +427,9 @@
         private System.Windows.Forms.Button AcceptButtonFlightplans;
         private System.Windows.Forms.Button button1;
         private System.Windows.Forms.Button buttonOchoVuelos;
+        private System.Windows.Forms.Label labelCompania2;
+        private System.Windows.Forms.Label labelCompania1;
+        private System.Windows.Forms.TextBox FP1_compania;
+        private System.Windows.Forms.TextBox FP2_compania;
     }
 }

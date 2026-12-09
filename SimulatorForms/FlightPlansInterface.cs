@@ -21,16 +21,18 @@ namespace SimulatorForms
             // Si ya había vuelos guardados, los ponemos en las cajas para no tener que escribirlos otra vez
             if (lista.GetFlightPlan(0) != null)
             {
-                PonerDatos(lista.GetFlightPlan(0), FP1_id, FP1_vel, FP1_xi, FP1_yi, FP1_xf, FP1_yf);
+                PonerDatos(lista.GetFlightPlan(0), FP1_id, FP1_compania, FP1_vel, FP1_xi, FP1_yi, FP1_xf, FP1_yf);
             }
             if (lista.GetFlightPlan(1) != null)
             {
-                PonerDatos(lista.GetFlightPlan(1), FP2_id, FP2_vel, FP2_xi, FP2_yi, FP2_xf, FP2_yf);
+                PonerDatos(lista.GetFlightPlan(1), FP2_id, FP2_compania, FP2_vel, FP2_xi, FP2_yi, FP2_xf, FP2_yf);
             }
         }
-        private void PonerDatos(FlightPlan p, TextBox id, TextBox vel, TextBox xi, TextBox yi, TextBox xf, TextBox yf)
+        // Pone en las cajas los datos del vuelo p (identificador, compañía, velocidad y posiciones)
+        private void PonerDatos(FlightPlan p, TextBox id, TextBox compania, TextBox vel, TextBox xi, TextBox yi, TextBox xf, TextBox yf)
         {
             id.Text = p.GetId();
+            compania.Text = p.GetCompania();
             vel.Text = p.GetVelocidadInicial().ToString();
             xi.Text = p.GetInitialPosition().GetX().ToString();
             yi.Text = p.GetInitialPosition().GetY().ToString();
@@ -51,7 +53,7 @@ namespace SimulatorForms
         {
             estilo.PonerDialogo(this, "Planes de vuelo");
 
-            Label[] etiquetas = { label1, label2, label3, label4, label5, label6, label7, label8, label9, label10, label11, label12 };
+            Label[] etiquetas = { label1, label2, label3, label4, label5, label6, label7, label8, label9, label10, label11, label12, labelCompania1, labelCompania2 };
             int i = 0;
             while (i < etiquetas.Length)
             {
@@ -60,7 +62,7 @@ namespace SimulatorForms
                 i++;
             }
 
-            TextBox[] cajas = { FP1_id, FP1_vel, FP1_xi, FP1_yi, FP1_xf, FP1_yf, FP2_id, FP2_vel, FP2_xi, FP2_yi, FP2_xf, FP2_yf };
+            TextBox[] cajas = { FP1_id, FP1_vel, FP1_xi, FP1_yi, FP1_xf, FP1_yf, FP2_id, FP2_vel, FP2_xi, FP2_yi, FP2_xf, FP2_yf, FP1_compania, FP2_compania };
             i = 0;
             while (i < cajas.Length)
             {
@@ -93,8 +95,8 @@ namespace SimulatorForms
         // Dibuja las dos tarjetas blancas detrás de los campos de cada vuelo
         private void FlightPlansInterface_Paint(object sender, PaintEventArgs e)
         {
-            Control[] vuelo1 = { FlightPlan1Label, FP1_id, FP1_yf, label1, label6 };
-            Control[] vuelo2 = { FlightPlan2Label, FP2_id, FP2_yf, label7, label12 };
+            Control[] vuelo1 = { FlightPlan1Label, FP1_id, FP1_compania, label1, labelCompania1 };
+            Control[] vuelo2 = { FlightPlan2Label, FP2_id, FP2_compania, label7, labelCompania2 };
             estilo.DibujarTarjetaFondo(e.Graphics, CajaDe(vuelo1));
             estilo.DibujarTarjetaFondo(e.Graphics, CajaDe(vuelo2));
         }
@@ -146,9 +148,25 @@ namespace SimulatorForms
                     return;
                 }
 
+                // La compañía: no puede estar vacía ni tener espacios (si no, el fichero de vuelos no se podría leer)
+                string compania1 = FP1_compania.Text.Trim();
+                string compania2 = FP2_compania.Text.Trim();
+                if (compania1 == "" || compania2 == "")
+                {
+                    MessageBox.Show("Los dos vuelos necesitan una compañía.");
+                    return;
+                }
+                if (compania1.Split(' ').Length > 1 || compania2.Split(' ').Length > 1 || id1.Split(' ').Length > 1 || id2.Split(' ').Length > 1)
+                {
+                    MessageBox.Show("El identificador y la compañía tienen que ser una sola palabra, sin espacios (por ejemplo AirEuropa).");
+                    return;
+                }
+
                 // Ahora sí, creamos los vuelos
                 FlightPlan plan1 = new FlightPlan(id1, xi1, yi1, xf1, yf1, vel1);
                 FlightPlan plan2 = new FlightPlan(id2, xi2, yi2, xf2, yf2, vel2);
+                plan1.SetCompania(compania1);
+                plan2.SetCompania(compania2);
 
                 // Comprobamos que las velocidades están permitidas
                 if (plan1.VelocidadValida(vel1) == false || plan2.VelocidadValida(vel2) == false)
@@ -179,6 +197,7 @@ namespace SimulatorForms
         {
             // Vuelo 1
             FP1_id.Text = "IB101";
+            FP1_compania.Text = "Iberia";
             FP1_vel.Text = "100";
             FP1_xi.Text = "0";
             FP1_yi.Text = "0";
@@ -187,6 +206,7 @@ namespace SimulatorForms
 
             // Vuelo 2 (se cruza con el 1 en el centro, así hay conflicto)
             FP2_id.Text = "VY202";
+            FP2_compania.Text = "Vueling";
             FP2_vel.Text = "100";
             FP2_xi.Text = "0";
             FP2_yi.Text = "250";
