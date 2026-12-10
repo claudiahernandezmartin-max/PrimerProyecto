@@ -17,6 +17,8 @@ namespace FlightLib
         double velocidad;
         double velocidadInicial; // para el Reset
         double velocidadMaxima = 600; // ningún avión puede ir más rápido que esto
+        double xMaxima = 680;
+        double yMaxima = 560;
         string compania = "Desconocida";
 
         // Modelo de consumo (kg de combustible por unidad de distancia): constanteMotor / v + constanteAire * v * v
@@ -49,6 +51,28 @@ namespace FlightLib
         public double GetVelocidadMaxima()
         {
             return velocidadMaxima;
+        }
+
+        public bool CoordenadasValidas(double x, double y)
+        {
+            return x >= 0 && x <= xMaxima && y >= 0 && y <= yMaxima;
+        }
+
+        public bool PosicionesValidas()
+        {
+            return CoordenadasValidas(initialPosition.GetX(), initialPosition.GetY())
+                && CoordenadasValidas(finalPosition.GetX(), finalPosition.GetY())
+                && CoordenadasValidas(currentPosition.GetX(), currentPosition.GetY());
+        }
+
+        public double GetXMaxima()
+        {
+            return xMaxima;
+        }
+
+        public double GetYMaxima()
+        {
+            return yMaxima;
         }
 
         // getter de atributo velocidad

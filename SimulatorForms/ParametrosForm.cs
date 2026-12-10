@@ -53,6 +53,10 @@ namespace SimulatorForms
                 {
                     MessageBox.Show("La distancia de seguridad y el tiempo de ciclo deben ser mayores que 0.");
                 }
+                else if (d > 100 || c > 60)
+                {
+                    MessageBox.Show("La distancia de seguridad tiene que ser como máximo 100 y el tiempo de ciclo como máximo 60.");
+                }
                 else
                 {
                     distancia = d;

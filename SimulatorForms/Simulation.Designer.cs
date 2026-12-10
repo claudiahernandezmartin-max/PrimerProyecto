@@ -52,6 +52,7 @@ namespace SimulatorForms
             this.buttonGuardar = new System.Windows.Forms.Button();
             this.buttonDeshacer = new System.Windows.Forms.Button();
             this.buttonCajaNegra = new System.Windows.Forms.Button();
+            this.labelHora = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewVelocidades)).BeginInit();
             this.SuspendLayout();
             // 
@@ -226,11 +227,20 @@ namespace SimulatorForms
             this.buttonCajaNegra.UseVisualStyleBackColor = true;
             this.buttonCajaNegra.Click += new System.EventHandler(this.buttonCajaNegra_Click);
             // 
+            // labelHora
+            // 
+            this.labelHora.Location = new System.Drawing.Point(730, 556);
+            this.labelHora.Name = "labelHora";
+            this.labelHora.Size = new System.Drawing.Size(410, 30);
+            this.labelHora.TabIndex = 20;
+            this.labelHora.Text = "Hora: 08:00";
+            // 
             // Simulation
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1160, 676);
+            this.Controls.Add(this.labelHora);
             this.Controls.Add(this.buttonCajaNegra);
             this.Controls.Add(this.buttonDeshacer);
             this.Controls.Add(this.buttonGuardar);
@@ -257,6 +267,7 @@ namespace SimulatorForms
         #endregion
 
         private System.Windows.Forms.Panel panelSimulacion;
+        private System.Windows.Forms.Label labelHora;
         private System.Windows.Forms.Button buttonMover;
         private System.Windows.Forms.Button buttonIniciar;
         private System.Windows.Forms.Button buttonDetener;

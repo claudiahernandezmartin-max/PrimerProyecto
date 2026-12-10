@@ -101,6 +101,10 @@ namespace FlightLib
                         {
                             plan.SetCurrentPosition(new Position(Convert.ToDouble(trozos[7]), Convert.ToDouble(trozos[8])));
                         }
+                        if (plan.PosicionesValidas() == false)
+                        {
+                            return -4;
+                        }
                         nuevos.Add(plan);
                     }
                     else if (lineas[i] != "")   // las líneas vacías se saltan; las demás están mal
@@ -197,6 +201,41 @@ namespace FlightLib
                 }
             }
             return true;
+        }
+
+        // Reloj de la simulación
+        // Devuelve cuántos ciclos se han hecho desde el principio. Son los mismos pasos que se guardan para Deshacer
+        public int GetCiclos()
+        {
+            return historial.Count;
+        }
+
+        // Devuelve la hora de la simulación en minutos desde las 00:00. La simulación empieza a las 08:00
+        // Recibe la duración de un ciclo en minutos
+        public double MinutosReloj(double tiempoCiclo)
+        {
+            return 8 * 60 + GetCiclos() * tiempoCiclo;
+        }
+
+        // Pasa unos minutos desde las 00:00 a texto con el formato hh:mm (por ejemplo, 494 minutos son "08:14")
+        // Recibe los minutos y devuelve el texto
+        public string HoraTexto(double minutos)
+        {
+            int total = Convert.ToInt32(minutos);   // redondeamos al minuto
+            int horas = (total / 60) % 24;           // % 24: después de las 23:59 vuelve a las 00:00
+            int resto = total % 60;
+
+            string textoHoras = horas.ToString();
+            if (horas < 10)
+            {
+                textoHoras = "0" + textoHoras;
+            }
+            string textoMinutos = resto.ToString();
+            if (resto < 10)
+            {
+                textoMinutos = "0" + textoMinutos;
+            }
+            return textoHoras + ":" + textoMinutos;
         }
 
         // Vuelve a poner todos los vuelos en su posición inicial y borra el historial

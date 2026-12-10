@@ -56,6 +56,8 @@ namespace SimulatorForms
             label1.Font = new Font("Segoe UI", 11, FontStyle.Bold);
             estilo.PonerEtiqueta(labelDistancia);
             estilo.PonerEtiqueta(labelEstado);
+            estilo.PonerEtiqueta(labelHora);
+            labelHora.Font = new Font("Segoe UI", 12, FontStyle.Bold);   // reloj de la simulación
             labelEstado.Font = new Font("Segoe UI", 10, FontStyle.Bold);   // el color lo pone ActualizarEstado
             estilo.PonerTabla(dataGridViewVelocidades);
 
@@ -166,6 +168,9 @@ namespace SimulatorForms
         // Escribe en el label si hay conflicto ahora, si lo habrá o si no
         private void ActualizarEstado()
         {
+            // Reloj: hora de la simulación según los ciclos que se han hecho
+            labelHora.Text = "Hora: " + lista.HoraTexto(lista.MinutosReloj(tiempoCiclo));
+
             // Distancia entre la pareja de vuelos más cercana ahora mismo
             double dActual = lista.DistanciaMinimaActual();
             int p = lista.GetParejaA();
@@ -257,6 +262,12 @@ namespace SimulatorForms
             if (plan.HasArrived())
             {
                 texto = texto + "\nHa llegado al destino";
+            }
+            else
+            {
+                // Hora de llegada = hora de ahora + lo que le falta para llegar
+                double llegada = lista.MinutosReloj(tiempoCiclo) + plan.TiempoHastaLlegada();
+                texto = texto + "\nHora de llegada: " + lista.HoraTexto(llegada);
             }
 
             MessageBox.Show(texto, "Vuelo " + plan.GetId());
@@ -409,7 +420,7 @@ namespace SimulatorForms
         // Botón Ver datos: abre la tabla con los datos de los vuelos
         private void buttonVerDatos_Click_1(object sender, EventArgs e)
         {
-            FlightDataForm f = new FlightDataForm(lista);
+            FlightDataForm f = new FlightDataForm(lista, tiempoCiclo);
             f.ShowDialog();
         }
 

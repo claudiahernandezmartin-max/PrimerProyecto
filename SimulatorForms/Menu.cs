@@ -236,6 +236,8 @@ namespace SimulatorForms
         private void cargarPlanesDesdeFicheroToolStripMenuItem_Click(object sender, EventArgs e)
         {
             OpenFileDialog dialogo = new OpenFileDialog();
+            dialogo.InitialDirectory = Application.StartupPath + "\\Todos los documentos";
+            dialogo.Filter = "Ficheros de texto (*.txt)|*.txt";
             dialogo.RestoreDirectory = true;   
             // al cerrar, vuelve a la carpeta del programa
 
@@ -254,6 +256,10 @@ namespace SimulatorForms
                 else if (resultado == -3)
                 {
                     MessageBox.Show("Alguna velocidad del fichero no está permitida (tiene que ser mayor que 0 y como máximo 600).");
+                }
+                else if (resultado == -4)
+                {
+                    MessageBox.Show("Hay coordenadas fuera del espacio aéreo (x entre 0 y 680, y entre 0 y 560).");
                 }
                 else if (lista.GetNumber() == 0)
                 {
@@ -276,7 +282,7 @@ namespace SimulatorForms
             {
                 MessageBox.Show("No se encuentra el fichero Fichero Vuelos Prueba.txt.");
             }
-            else if (resultado == -2 || resultado == -3)
+            else if (resultado == -2 || resultado == -3 || resultado == -4)
             {
                 MessageBox.Show("El fichero de prueba tiene datos mal escritos.");
             }
@@ -297,7 +303,7 @@ namespace SimulatorForms
             {
                 MessageBox.Show("Todavía no hay ninguna simulación guardada.");
             }
-            else if (resultado == -2 || resultado == -3)
+            else if (resultado == -2 || resultado == -3 || resultado == -4)
             {
                 MessageBox.Show("El fichero vuelos_guardados.txt tiene datos mal escritos.");
             }

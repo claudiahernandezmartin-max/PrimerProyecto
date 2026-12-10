@@ -168,6 +168,12 @@ namespace SimulatorForms
                 plan1.SetCompania(compania1);
                 plan2.SetCompania(compania2);
 
+                if (plan1.PosicionesValidas() == false || plan2.PosicionesValidas() == false)
+                {
+                    MessageBox.Show("Las coordenadas tienen que estar dentro del espacio aéreo: x entre 0 y " + plan1.GetXMaxima() + ", y entre 0 y " + plan1.GetYMaxima() + ".");
+                    return;
+                }
+
                 // Comprobamos que las velocidades están permitidas
                 if (plan1.VelocidadValida(vel1) == false || plan2.VelocidadValida(vel2) == false)
                 {
