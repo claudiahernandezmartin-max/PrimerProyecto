@@ -170,6 +170,7 @@ namespace SimulatorForms
             }
         }
 
+
         // Al hacer clic en una fila, sus datos pasan a las cajas de texto
         private void dataGridViewCompanias_CellClick(object sender, DataGridViewCellEventArgs e)
         {
