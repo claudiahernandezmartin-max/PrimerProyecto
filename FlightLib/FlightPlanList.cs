@@ -369,6 +369,13 @@ namespace FlightLib
             return n;
         }
 
+        // Cuenta con cuántos vuelos entrará en conflicto el vuelo i, mirando todos los vuelos de la lista
+        // Recibe la posición del vuelo y la distancia de seguridad y devuelve el número de conflictos
+        public int ConflictosDeVuelo(int i, double D)
+        {
+            return ConflictosDe(i, D, vuelos.Count);
+        }
+
         // Busca con la derivada una velocidad para el vuelo f que le quite conflictos
         private bool MejorarVuelo(int f, double D, int hasta)
         {
@@ -447,6 +454,50 @@ namespace FlightLib
                 pasada++;
             }
             return ContarConflictosFuturos(D);
+        }
+
+        // Suma el combustible que gastarán todos los vuelos hasta su destino. No recibe nada y devuelve los kg
+        public double CombustibleTotal()
+        {
+            double total = 0;
+            for (int i = 0; i < vuelos.Count; i++)
+            {
+                total = total + vuelos[i].CombustibleHastaDestino();
+            }
+            return total;
+        }
+
+        // Suma el CO2 que soltarán todos los vuelos hasta su destino. No recibe nada y devuelve los kg
+        public double CO2Total()
+        {
+            double total = 0;
+            for (int i = 0; i < vuelos.Count; i++)
+            {
+                total = total + vuelos[i].CO2HastaDestino();
+            }
+            return total;
+        }
+
+        // Devuelve un vector con el combustible que gastará cada vuelo hasta su destino
+        public double[] GetCombustibleDeCadaVuelo()
+        {
+            double[] c = new double[vuelos.Count];
+            for (int i = 0; i < vuelos.Count; i++)
+            {
+                c[i] = vuelos[i].CombustibleHastaDestino();
+            }
+            return c;
+        }
+
+        // Devuelve un vector con el CO2 que soltará cada vuelo hasta su destino
+        public double[] GetCO2DeCadaVuelo()
+        {
+            double[] c = new double[vuelos.Count];
+            for (int i = 0; i < vuelos.Count; i++)
+            {
+                c[i] = vuelos[i].CO2HastaDestino();
+            }
+            return c;
         }
 
         // Distancia actual entre la pareja de vuelos más cercana

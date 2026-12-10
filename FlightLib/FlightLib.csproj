@@ -46,12 +46,14 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="GestionCompanias.cs" />
     <Compile Include="Grabacion.cs" />
     <Compile Include="GestionUsuarios.cs" />
     <Compile Include="FlightPlan.cs" />
     <Compile Include="FlightPlanList.cs" />
     <Compile Include="Position.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="TotalCompania.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

@@ -36,7 +36,9 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="System" />
+    <Reference Include="System">
+      <HintPath>..\..\..\..\..\..\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.7.2\System.dll</HintPath>
+    </Reference>
     <Reference Include="System.Core" />
     <Reference Include="System.Data.SQLite, Version=1.0.119.0, Culture=neutral, PublicKeyToken=db937bc2d44ff139, processorArchitecture=MSIL">
       <HintPath>..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\lib\net46\System.Data.SQLite.dll</HintPath>
@@ -52,8 +54,20 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CompaniasForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CompaniasForm.Designer.cs">
+      <DependentUpon>CompaniasForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="DistanceForm.cs">
       <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EstadisticasForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EstadisticasForm.Designer.cs">
+      <DependentUpon>EstadisticasForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Estilo.cs" />
     <Compile Include="FlightPlansInterface.cs">
@@ -106,6 +120,12 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="CompaniasForm.resx">
+      <DependentUpon>CompaniasForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="EstadisticasForm.resx">
+      <DependentUpon>EstadisticasForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="FlightDataForm.resx">
       <DependentUpon>FlightDataForm.cs</DependentUpon>
     </EmbeddedResource>

@@ -45,7 +45,7 @@ namespace SimulatorForms
             int arriba = estilo.GetAltoCabecera() + 28;
 
             // Cada tarjeta se construye con controles normales de Windows Forms.
-            Panel[] tarjetas = new Panel[7];
+            Panel[] tarjetas = new Panel[9];
             tarjetas[0] = CrearTarjeta("Planes de vuelo", "Escribe los datos de los vuelos", "planes", false, 0);
             tarjetas[1] = CrearTarjeta("Cargar desde fichero", "Abre un fichero con vuelos", "carpeta", false, 1);
             tarjetas[2] = CrearTarjeta("Vuelos de prueba", "Carga los 8 vuelos de ejemplo", "prueba", false, 2);
@@ -53,6 +53,8 @@ namespace SimulatorForms
             tarjetas[4] = CrearTarjeta("Distancia y ciclo", "Ajusta la seguridad y el tiempo", "parametros", false, 4);
             tarjetas[5] = CrearTarjeta("Simulación", "Lanza la simulación", "simulacion", true, 5);
             tarjetas[6] = CrearTarjeta("Ver caja negra", "Repite una simulación grabada", "play", false, 6);
+            tarjetas[7] = CrearTarjeta("Compañías", "Teléfono y email de cada compañía", "planes", false, 7);
+            tarjetas[8] = CrearTarjeta("Estadísticas", "Conflictos y CO₂ por compañía", "datos", false, 8);
 
             // Se colocan de dos en dos.
             int i = 0;
@@ -171,6 +173,14 @@ namespace SimulatorForms
             else if (accion == 6)
             {
                 control.Click += verCajaNegraToolStripMenuItem_Click;
+            }
+            else if (accion == 7)
+            {
+                control.Click += companiasToolStripMenuItem_Click;
+            }
+            else if (accion == 8)
+            {
+                control.Click += estadisticasToolStripMenuItem_Click;
             }
         }
 
@@ -297,6 +307,20 @@ namespace SimulatorForms
                 MessageBox.Show("Se han cargado " + lista.GetNumber() + " vuelos. Abre Simulación para continuar.");
             }
             ActualizarContador();
+        }
+
+        // Abre la ventana de las compañías para ver, añadir y borrar sus datos de contacto
+        private void companiasToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            CompaniasForm f = new CompaniasForm();
+            f.ShowDialog();
+        }
+
+        // Abre la ventana con la tabla y el gráfico de estadísticas por compañía
+        private void estadisticasToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            EstadisticasForm f = new EstadisticasForm();
+            f.ShowDialog();
         }
 
         // Elige un fichero de caja negra con un OpenFileDialog, lo carga y abre el reproductor

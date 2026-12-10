@@ -19,6 +19,11 @@ namespace FlightLib
         double velocidadMaxima = 600; // ningún avión puede ir más rápido que esto
         string compania = "Desconocida";
 
+        // Modelo de consumo (kg de combustible por unidad de distancia): constanteMotor / v + constanteAire * v * v
+        double constanteMotor = 675;     // cuanto más lento va, más tiempo está el motor encendido
+        double constanteAire = 0.0001;   // cuanto más rápido va, más resistencia del aire
+        double factorCO2 = 3.16;         // kg de CO2 que salen al quemar 1 kg de queroseno
+
         // Resultado del último cálculo de CalcularMinimo
         double minimoDistancia;
         double minimoTiempo;
@@ -390,6 +395,26 @@ namespace FlightLib
                 }
             }
             return resultado;
+        }
+
+        // Calcula los kg de combustible que gasta el vuelo por cada unidad de distancia. Recibe la velocidad y devuelve el consumo
+        public double ConsumoPorDistancia(double v)
+        {
+            return constanteMotor / v + constanteAire * v * v;
+        }
+
+        // Calcula el combustible que gastará el vuelo desde donde está hasta su destino con su velocidad actual
+        // No recibe nada y devuelve los kg de combustible (0 si ya ha llegado)
+        public double CombustibleHastaDestino()
+        {
+            double distancia = currentPosition.Distancia(finalPosition);
+            return distancia * ConsumoPorDistancia(velocidad);
+        }
+
+        // Calcula el CO2 que soltará el vuelo desde donde está hasta su destino. No recibe nada y devuelve los kg de CO2
+        public double CO2HastaDestino()
+        {
+            return factorCO2 * CombustibleHastaDestino();
         }
 
         public void EscribeConsola()
