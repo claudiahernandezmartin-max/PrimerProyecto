@@ -11,6 +11,7 @@ namespace SimulatorForms
         FlightPlanList lista;
         double tiempoCiclo;   // minutos de cada ciclo, para calcular la hora de llegada
         Estilo estilo = new Estilo();
+        GestionCompanias gestorCompanias = new GestionCompanias("Todos los documentos\\usuarios.db");   //Teléfono y email de cada compañía
 
         // Constructor. Recibe los vuelos y la duración de un ciclo
         public FlightDataForm(FlightPlanList lista, double tiempoCiclo)
@@ -34,7 +35,7 @@ namespace SimulatorForms
         private void AplicarEstilo()
         {
             estilo.PonerVentana(this, "Datos de vuelo");
-            this.ClientSize = new Size(780, 440);
+            this.ClientSize = new Size(1000, 440);
             estilo.PonerTabla(dataGridViewVuelos);
             estilo.PonerCabecera(this, "Datos de vuelo", "Pulsa un vuelo para ver sus distancias", false);
         }
@@ -42,13 +43,15 @@ namespace SimulatorForms
         // Rellena la tabla con los datos de todos los vuelos (como el grid del BLO2)
         private void CargarDatos()
         {
-            dataGridViewVuelos.ColumnCount = 6;
+            dataGridViewVuelos.ColumnCount = 8;
             dataGridViewVuelos.Columns[0].HeaderText = "Identificador";
             dataGridViewVuelos.Columns[1].HeaderText = "Compañía";
             dataGridViewVuelos.Columns[2].HeaderText = "Velocidad";
             dataGridViewVuelos.Columns[3].HeaderText = "Posición actual";
             dataGridViewVuelos.Columns[4].HeaderText = "Ha llegado";
             dataGridViewVuelos.Columns[5].HeaderText = "Llegada";
+            dataGridViewVuelos.Columns[6].HeaderText = "Teléfono";
+            dataGridViewVuelos.Columns[7].HeaderText = "Email";
 
             dataGridViewVuelos.RowCount = lista.GetNumber();   // tantas filas como vuelos
             for (int j = 0; j < lista.GetNumber(); j++)
@@ -70,6 +73,8 @@ namespace SimulatorForms
                                                            + plan.GetCurrentPosition().GetY().ToString("F2") + ")";
                 dataGridViewVuelos.Rows[j].Cells[4].Value = llegado;
                 dataGridViewVuelos.Rows[j].Cells[5].Value = horaLlegada;
+                dataGridViewVuelos.Rows[j].Cells[6].Value = gestorCompanias.BuscarTelefono(plan.GetCompania());   
+                dataGridViewVuelos.Rows[j].Cells[7].Value = gestorCompanias.BuscarEmail(plan.GetCompania());      
             }
         }
 

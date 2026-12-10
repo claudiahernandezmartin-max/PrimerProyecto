@@ -18,6 +18,16 @@ namespace SimulatorForms
         Estilo estilo = new Estilo();   // colores y dibujos de la simulación
         Grabacion grabacion = new Grabacion();   // caja negra: una foto por ciclo
         GestionCompanias gestorCompanias = new GestionCompanias("Todos los documentos\\usuarios.db");   // Persona 1: para guardar las estadísticas
+        MapaRiesgo mapa;                //zonas donde los aviones han pasado demasiado cerca
+        bool mostrarMapa = false;       //true si el mapa de riesgo se ve
+        Color colorRiesgoBajo = Color.FromArgb(110, Color.Green);
+        Color colorRiesgoMedio = Color.FromArgb(130, Color.Gold);
+        Color colorRiesgoAlto = Color.FromArgb(130, Color.Red);
+
+        bool esperandoTormenta = false;   // Persona 4: true después de pulsar «Añadir tormenta», hasta el clic en el panel
+        double radioNuevo;                // Persona 4: datos de la tormenta que se va a poner
+        double vientoXNuevo;
+        double vientoYNuevo;
         public Simulation(FlightPlanList lista, double distanciaSeguridad, double tiempoCiclo)
         {
             InitializeComponent();
@@ -26,6 +36,7 @@ namespace SimulatorForms
             this.lista = lista;
             this.distanciaSeguridad = distanciaSeguridad;
             this.tiempoCiclo = tiempoCiclo;
+            mapa = new MapaRiesgo(panelSimulacion.Width, panelSimulacion.Height);   
 
             CrearAviones();
             ColocarAviones();
@@ -51,6 +62,12 @@ namespace SimulatorForms
             estilo.PonerBotonConIcono(buttonVelocidadesOriginales, "restart", false);
             estilo.PonerBotonConIcono(buttonVerDatos, "datos", false);
             estilo.PonerBotonConIcono(Conflicte, "alerta", false);
+            estilo.PonerBotonConIcono(buttonMapa, "alerta", false);
+            estilo.PonerBotonConIcono(buttonAnadirTormenta, "alerta", false);    // Persona 4
+            estilo.PonerBotonConIcono(buttonQuitarTormentas, "restart", false);  // Persona 4
+            estilo.PonerEtiqueta(labelTormenta);
+            labelTormenta.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            labelTormenta.ForeColor = Color.DimGray;
 
             estilo.PonerEtiqueta(label1);
             label1.Font = new Font("Segoe UI", 11, FontStyle.Bold);
@@ -83,6 +100,13 @@ namespace SimulatorForms
             g.DrawRectangle(Pens.LightSteelBlue, 0, 0,
                 panelSimulacion.Width - 1,
                 panelSimulacion.Height - 1);
+            // El mapa va debajo de los aviones
+            if (mostrarMapa == true)
+            {
+                DibujarMapaRiesgo(g);
+            }
+            // Tormentas, encima del mapa y debajo de los aviones
+            DibujarTormentas(g);
 
             // Radio = D/2: si dos elipses se tocan, están a menos de la distancia de seguridad
             float radio = (float)(distanciaSeguridad / 2);
@@ -153,8 +177,13 @@ namespace SimulatorForms
         private void button1_Click(object sender, EventArgs e)
         {
             AvisarConflictoAlEmpezar();
+            int ciclosAntes = lista.GetCiclos();   // Persona 4: para saber si Mover ha movido algo
             lista.Mover(tiempoCiclo);
             GrabarFoto();
+            if (lista.GetCiclos() > ciclosAntes)
+            {
+                mapa.Sumar(lista, distanciaSeguridad);   // Persona 4
+            }
             ColocarAviones();
             panelSimulacion.Invalidate();   // al repintar, las elipses en conflicto salen en rojo
             ActualizarEstado();
@@ -199,6 +228,7 @@ namespace SimulatorForms
                 labelEstado.Text = "No habrá conflicto";
                 labelEstado.ForeColor = Color.Green;
             }
+            ActualizarAvisoTormentas(); 
         }
         // Crea un PictureBox por cada vuelo con la silueta del avión girada hacia su destino
         private void CrearAviones()
@@ -258,7 +288,8 @@ namespace SimulatorForms
                                  plan.GetFinalPosition().GetY().ToString("F2") + ")";
             texto = texto + "\nCombustible hasta destino: " + plan.CombustibleHastaDestino().ToString("F0") + " kg (" +
             plan.CO2HastaDestino().ToString("F0") + " kg de CO₂)";   // Persona 1
-
+            texto = texto + "\nTeléfono de la compañía: " + gestorCompanias.BuscarTelefono(plan.GetCompania()) +
+            "\nEmail de la compañía: " + gestorCompanias.BuscarEmail(plan.GetCompania());   // Persona 4
             if (plan.HasArrived())
             {
                 texto = texto + "\nHa llegado al destino";
@@ -292,6 +323,8 @@ namespace SimulatorForms
             double[] co2Antes = lista.GetCO2DeCadaVuelo();          // Persona 1: para las estadísticas
             double combustibleAntes = lista.CombustibleTotal();     // Persona 1: para la línea de combustible
             double co2TotalAntes = lista.CO2Total();                // Persona 1: para la línea de combustible
+            
+            double[] combustibleVueloAntes = lista.GetCombustibleDeCadaVuelo();   // Persona 4: para cambios_velocidad.txt
 
             int sinResolver = lista.ResolverConflictos(distanciaSeguridad);
             double[] despues = lista.GetVelocidades();
@@ -324,6 +357,10 @@ namespace SimulatorForms
             if (MessageBox.Show(texto, "Propuesta", MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
                 GuardarEstadisticas(conflictosAntes, antes, co2Antes);   // Persona 1
+                if (lista.GuardarCambiosVelocidad("Todos los documentos\\cambios_velocidad.txt", antes, combustibleVueloAntes, gestorCompanias) == false)   // Persona 4
+                {
+                    MessageBox.Show("Los cambios se han aplicado, pero no se ha podido escribir cambios_velocidad.txt.");
+                }
                 CargarTablaVelocidades();
                 panelSimulacion.Invalidate();
                 ActualizarEstado();
@@ -401,8 +438,13 @@ namespace SimulatorForms
         }
         private void timerSimulacion_Tick(object sender, EventArgs e)
         {
+            int ciclosAntes = lista.GetCiclos();   // Para saber si Mover ha movido algo
             lista.Mover(tiempoCiclo);
             GrabarFoto();
+            if (lista.GetCiclos() > ciclosAntes)
+            {
+                mapa.Sumar(lista, distanciaSeguridad);  
+            }
             ColocarAviones();
             panelSimulacion.Invalidate();   // Al repintar, las elipses en conflicto salen en rojo
             ActualizarEstado();
@@ -461,6 +503,7 @@ namespace SimulatorForms
             timerSimulacion.Stop();
             lista.Restart();
             EmpezarGrabacion();
+            mapa.Vaciar();   // Se limpia el mapa de riesgo al reiniciar la simulación
             conflictoAvisado = false;   // al volver a empezar se vuelve a avisar
             ColocarAviones();
 
@@ -617,5 +660,191 @@ namespace SimulatorForms
                 MessageBox.Show("No se ha podido guardar la caja negra.");
             }
         }
+
+        private void buttonMapa_Click(object sender, EventArgs e)
+        {
+            // Enseña o esconde el mapa de riesgo
+            if (mostrarMapa == true)
+            {
+                mostrarMapa = false;
+                buttonMapa.Text = "Mapa de riesgo";
+            }
+            else
+            {
+                mostrarMapa = true;
+                buttonMapa.Text = "Ocultar mapa";
+            }
+            panelSimulacion.Invalidate();
+        }
+        // Pinta cada celda con peligro: verde si es menos de 1/3 del máximo, amarillo si es menos de 2/3 y rojo si es más
+        // Recibe el Graphics del panel
+        private void DibujarMapaRiesgo(Graphics g)
+        {
+            int maximo = mapa.GetMaximo();
+            int tam = mapa.GetTamCelda();
+            SolidBrush pincelBajo = new SolidBrush(colorRiesgoBajo);
+            SolidBrush pincelMedio = new SolidBrush(colorRiesgoMedio);
+            SolidBrush pincelAlto = new SolidBrush(colorRiesgoAlto);
+
+            for (int fila = 0; fila < mapa.GetFilas(); fila++)
+            {
+                for (int columna = 0; columna < mapa.GetColumnas(); columna++)
+                {
+                    int valor = mapa.GetValor(fila, columna);
+                    if (valor > 0)
+                    {
+                        SolidBrush pincel = pincelAlto;
+                        if (valor < maximo / 3.0)
+                        {
+                            pincel = pincelBajo;
+                        }
+                        else if (valor < 2 * maximo / 3.0)
+                        {
+                            pincel = pincelMedio;
+                        }
+                        g.FillRectangle(pincel, columna * tam, fila * tam, tam, tam);
+                    }
+                }
+            }
+            DibujarLeyenda(g);
+        }
+
+        // Dibuja la leyenda de los 3 colores del mapa de riesgo abajo a la izquierda del panel
+        // Recibe el Graphics del panel
+        private void DibujarLeyenda(Graphics g)
+        {
+            int x = 10;
+            int y = panelSimulacion.Height - 80;
+            g.FillRectangle(new SolidBrush(Color.FromArgb(220, Color.White)), x - 5, y - 5, 140, 75);
+            g.DrawRectangle(Pens.Gray, x - 5, y - 5, 140, 75);
+            DibujarLineaLeyenda(g, colorRiesgoBajo, "Riesgo bajo", x, y);
+            DibujarLineaLeyenda(g, colorRiesgoMedio, "Riesgo medio", x, y + 22);
+            DibujarLineaLeyenda(g, colorRiesgoAlto, "Riesgo alto", x, y + 44);
+        }
+        // Dibuja cada tormenta como un círculo gris semitransparente con el borde gris oscuro y la palabra «Tormenta»
+        // Recibe el Graphics del panel
+        private void DibujarTormentas(Graphics g)
+        {
+            SolidBrush relleno = new SolidBrush(Color.FromArgb(110, Color.Gray));
+            Pen borde = new Pen(Color.DimGray, 2);
+            for (int t = 0; t < lista.GetNumTormentas(); t++)
+            {
+                Tormenta tormenta = lista.GetTormenta(t);
+                float cx = (float)tormenta.GetCentro().GetX();
+                float cy = (float)tormenta.GetCentro().GetY();
+                float r = (float)tormenta.GetRadio();
+                g.FillEllipse(relleno, cx - r, cy - r, r * 2, r * 2);
+                g.DrawEllipse(borde, cx - r, cy - r, r * 2, r * 2);
+                g.DrawString("Tormenta", estilo.GetFuenteNormal(), Brushes.DimGray, cx - 28, cy - 8);
+            }
+        }
+
+        // Escribe en labelTormenta qué aviones están dentro de una tormenta (y van a mitad de velocidad)
+        private void ActualizarAvisoTormentas()
+        {
+            if (esperandoTormenta == true)
+            {
+                return;   // no borramos el mensaje de «Haz clic en el panel...»
+            }
+            string texto = "";
+            for (int i = 0; i < lista.GetNumber(); i++)
+            {
+                if (lista.EnTormenta(i) == true && lista.GetFlightPlan(i).HasArrived() == false)
+                {
+                    texto = texto + lista.GetFlightPlan(i).GetId() + " atraviesa una tormenta: va a mitad de velocidad.   ";
+                }
+            }
+            labelTormenta.Text = texto;
+        }
+
+        // Dibuja un cuadrado del color que recibe y su texto al lado, en la posición (x, y)
+        private void DibujarLineaLeyenda(Graphics g, Color color, string texto, int x, int y)
+        {
+            g.FillRectangle(new SolidBrush(color), x, y, 16, 16);
+            g.DrawRectangle(Pens.Gray, x, y, 16, 16);
+            g.DrawString(texto, estilo.GetFuenteNormal(), Brushes.Black, x + 22, y);
+        }
+
+        private void buttonAnadirTormenta_Click(object sender, EventArgs e)
+        {
+            // Comprueba los datos de las cajas y espera el clic en el panel
+            if (lista.GetNumTormentas() >= 5)
+            {
+                MessageBox.Show("No se pueden poner más de 5 tormentas.");
+                return;
+            }
+            try
+            {
+                radioNuevo = Convert.ToDouble(textBoxRadio.Text);
+                vientoXNuevo = Convert.ToDouble(textBoxVientoX.Text);
+                vientoYNuevo = Convert.ToDouble(textBoxVientoY.Text);
+            }
+            catch (FormatException)
+            {
+                MessageBox.Show("El radio y el viento tienen que ser números.");
+                return;
+            }
+            catch (OverflowException)
+            {
+                MessageBox.Show("El número es demasiado grande.");
+                return;
+            }
+
+            if (radioNuevo < 20 || radioNuevo > 100)
+            {
+                MessageBox.Show("El radio tiene que estar entre 20 y 100.");
+                return;
+            }
+            if (vientoXNuevo < -3 || vientoXNuevo > 3 || vientoYNuevo < -3 || vientoYNuevo > 3)
+            {
+                MessageBox.Show("El viento tiene que estar entre -3 y 3 en x y en y.");
+                return;
+            }
+
+            esperandoTormenta = true;
+            labelTormenta.Text = "Haz clic en el panel donde quieres poner la tormenta";
+        }
+
+        private void buttonQuitarTormentas_Click(object sender, EventArgs e)
+        {
+            // Quita todas las tormentas del espacio aéreo
+            lista.QuitarTormentas();
+            esperandoTormenta = false;
+            panelSimulacion.Invalidate();
+            ActualizarEstado();
+        }
+
+        // Si se ha pulsado «Añadir tormenta», pone la tormenta donde se ha hecho clic
+        private void panelSimulacion_MouseClick(object sender, MouseEventArgs e)
+        { 
+            if (esperandoTormenta == false)
+            {
+                return;
+            }
+            esperandoTormenta = false;
+
+            Tormenta t = new Tormenta(e.X, e.Y, radioNuevo, vientoXNuevo, vientoYNuevo);
+            if (lista.AnadirTormenta(t) == false)
+            {
+                MessageBox.Show("No se pueden poner más de 5 tormentas.");
+            }
+            panelSimulacion.Invalidate();
+            ActualizarEstado();
+        }
+
+        // Enseña el informe con los últimos cambios de velocidad aceptados
+        private void buttonInformeCambios_Click(object sender, EventArgs e)
+        {
+            string informe = lista.LeerInforme("Todos los documentos\\cambios_velocidad.txt");
+            if (informe == null)
+            {
+                MessageBox.Show("Todavía no hay informe: primero acepta una propuesta de cambios de velocidad.");
+                return;
+            }
+            MessageBox.Show(informe, "Informe de cambios de velocidad");
+        }
+                   
+       
     }
+    
 }

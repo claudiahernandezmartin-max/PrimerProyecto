@@ -12,8 +12,10 @@ namespace FlightLib
         List<FlightPlan> vuelos = new List<FlightPlan>(); // antes era un vector de 10
 
         Stack<List<Position>> historial = new Stack<List<Position>>();
-    
 
+        List<Tormenta> tormentas = new List<Tormenta>();   // tormentas que hay en el espacio aéreo
+        int maxTormentas = 5;                              // no se pueden poner más
+        double tiempoUltimoCiclo = 0;                      // tiempo del último Mover, para que Deshacer devuelva las tormentas
 
         // Datos del conflicto futuro encontrado (los rellena BuscarConflictoFuturo)
         int conflictoA = -1;
@@ -163,14 +165,28 @@ namespace FlightLib
             }
             historial.Push(posiciones);
 
-            // Movemos los que no han llegado
+            // Movemos los que no han llegado. Dentro de una tormenta van a mitad de velocidad
             for (int i = 0; i < vuelos.Count; i++)
             {
                 if (vuelos[i].HasArrived() == false)
                 {
-                    vuelos[i].Move(tiempo);
+                    if (EnTormenta(i) == true)
+                    {
+                        vuelos[i].Move(tiempo / 2);
+                    }
+                    else
+                    {
+                        vuelos[i].Move(tiempo);
+                    }
                 }
             }
+
+            // Después se mueven las tormentas con el viento
+            for (int t = 0; t < tormentas.Count; t++)
+            {
+                tormentas[t].Mover(tiempo);
+            }
+            tiempoUltimoCiclo = tiempo;
         }
 
         // Deshace el último paso, vuelve a poner cada avión donde estaba antes de moverse
@@ -185,6 +201,12 @@ namespace FlightLib
             for (int i = 0; i < vuelos.Count; i++)
             {
                 vuelos[i].SetCurrentPosition(posiciones[i]);
+            }
+
+            // Las tormentas vuelven también al sitio de antes
+            for (int t = 0; t < tormentas.Count; t++)
+            {
+                tormentas[t].VolverAtras(tiempoUltimoCiclo);
             }
             return true;
         }
@@ -245,7 +267,59 @@ namespace FlightLib
             {
                 vuelos[i].Restart();
             }
+            for (int t = 0; t < tormentas.Count; t++)
+            {
+                tormentas[t].Restart();
+            }
             historial.Clear();
+        }
+
+        // Añade una tormenta a la lista
+        // Recibe la tormenta y devuelve false si ya hay el máximo de tormentas
+        public bool AnadirTormenta(Tormenta t)
+        {
+            if (tormentas.Count >= maxTormentas)
+            {
+                return false;
+            }
+            tormentas.Add(t);
+            return true;
+        }
+
+        // Quita todas las tormentas
+        public void QuitarTormentas()
+        {
+            tormentas.Clear();
+        }
+
+        // Devuelve el número de tormentas que hay
+        public int GetNumTormentas()
+        {
+            return tormentas.Count;
+        }
+
+        // Devuelve la tormenta de la posición i, o null si no existe
+        public Tormenta GetTormenta(int i)
+        {
+            if (i < 0 || i >= tormentas.Count)
+            {
+                return null;
+            }
+            return tormentas[i];
+        }
+
+        // Dice si el vuelo de la posición i está dentro de alguna tormenta
+        // Devuelve true si está dentro de alguna
+        public bool EnTormenta(int i)
+        {
+            for (int t = 0; t < tormentas.Count; t++)
+            {
+                if (tormentas[t].Contiene(vuelos[i].GetCurrentPosition()) == true)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         // Vuelve a poner a cada vuelo la velocidad con la que se creó
@@ -512,6 +586,57 @@ namespace FlightLib
                 c[i] = vuelos[i].CO2HastaDestino();
             }
             return c;
+        }
+        // Escribe en un fichero los vuelos que han cambiado de velocidad: identificador, velocidad de antes y de después,
+        // compañía, teléfono, email y kg de combustible de más
+        // Recibe el nombre del fichero, las velocidades y el combustible de cada vuelo antes de los cambios y el gestor de compañías
+        // Devuelve true si se ha podido escribir y false si no
+        public bool GuardarCambiosVelocidad(string nombreFichero, double[] velocidadesAntes, double[] combustibleAntes, GestionCompanias gestor)
+        {
+            try
+            {
+                StreamWriter w = new StreamWriter(nombreFichero);
+                w.WriteLine("Vuelo Antes Despues Compania Telefono Email CombustibleDeMas(kg)");
+                for (int i = 0; i < vuelos.Count; i++)
+                {
+                    if (vuelos[i].GetVelocidad() != velocidadesAntes[i])
+                    {
+                        string compania = vuelos[i].GetCompania();
+                        double deMas = vuelos[i].CombustibleHastaDestino() - combustibleAntes[i];
+                        w.WriteLine(vuelos[i].GetId() + " " + velocidadesAntes[i].ToString("F2") + " " + vuelos[i].GetVelocidad().ToString("F2")
+                            + " " + compania + " " + gestor.BuscarTelefono(compania) + " " + gestor.BuscarEmail(compania)
+                            + " " + deMas.ToString("F0"));
+                    }
+                }
+                w.Close();
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        // Lee un fichero de texto entero. Recibe el nombre del fichero y devuelve su texto, o null si no se puede abrir
+        public string LeerInforme(string nombreFichero)
+        {
+            string texto = "";
+            try
+            {
+                StreamReader r = new StreamReader(nombreFichero);
+                string linea = r.ReadLine();
+                while (linea != null)
+                {
+                    texto = texto + linea + "\n";
+                    linea = r.ReadLine();
+                }
+                r.Close();
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+            return texto;
         }
 
         // Distancia actual entre la pareja de vuelos más cercana

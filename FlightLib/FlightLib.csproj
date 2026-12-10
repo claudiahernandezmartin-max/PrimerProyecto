@@ -46,6 +46,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="MapaRiesgo.cs" />
+    <Compile Include="Tormenta.cs" />
     <Compile Include="GestionCompanias.cs" />
     <Compile Include="Grabacion.cs" />
     <Compile Include="GestionUsuarios.cs" />
