@@ -17,6 +17,7 @@ namespace SimulatorForms
         bool conflictoAvisado = false;   // para avisar del conflicto solo antes del primer paso
         Estilo estilo = new Estilo();   // colores y dibujos de la simulación
         Grabacion grabacion = new Grabacion();   // caja negra: una foto por ciclo
+        GestionCompanias gestorCompanias = new GestionCompanias("Todos los documentos\\usuarios.db");   // Persona 1: para guardar las estadísticas
         public Simulation(FlightPlanList lista, double distanciaSeguridad, double tiempoCiclo)
         {
             InitializeComponent();
@@ -250,6 +251,8 @@ namespace SimulatorForms
                                          plan.GetCurrentPosition().GetY().ToString("F2") + ")" +
                 "\nDestino: (" + plan.GetFinalPosition().GetX().ToString("F2") + ", " +
                                  plan.GetFinalPosition().GetY().ToString("F2") + ")";
+            texto = texto + "\nCombustible hasta destino: " + plan.CombustibleHastaDestino().ToString("F0") + " kg (" +
+            plan.CO2HastaDestino().ToString("F0") + " kg de CO₂)";   // Persona 1
 
             if (plan.HasArrived())
             {
@@ -270,9 +273,15 @@ namespace SimulatorForms
         }
 
         // Calcula con la derivada nuevas velocidades, las enseña y pregunta si se aplican
+        // Calcula con la derivada nuevas velocidades, las enseña con su coste en combustible y pregunta si se aplican
         private void ProponerCambiosVelocidad()
         {
             double[] antes = lista.GetVelocidades();
+            int[] conflictosAntes = ConflictosDeCadaVuelo();        // Persona 1: para las estadísticas
+            double[] co2Antes = lista.GetCO2DeCadaVuelo();          // Persona 1: para las estadísticas
+            double combustibleAntes = lista.CombustibleTotal();     // Persona 1: para la línea de combustible
+            double co2TotalAntes = lista.CO2Total();                // Persona 1: para la línea de combustible
+
             int sinResolver = lista.ResolverConflictos(distanciaSeguridad);
             double[] despues = lista.GetVelocidades();
 
@@ -293,6 +302,7 @@ namespace SimulatorForms
             }
 
             texto = "Cambios de velocidad propuestos:\n\n" + texto;
+            texto = texto + "\n" + TextoCombustible(combustibleAntes, co2TotalAntes) + "\n";   // Persona 1
             if (sinResolver > 0)
             {
                 texto = texto + "\nQuedan " + sinResolver + " conflictos sin solución (los aviones ya están demasiado cerca " +
@@ -302,6 +312,7 @@ namespace SimulatorForms
 
             if (MessageBox.Show(texto, "Propuesta", MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
+                GuardarEstadisticas(conflictosAntes, antes, co2Antes);   // Persona 1
                 CargarTablaVelocidades();
                 panelSimulacion.Invalidate();
                 ActualizarEstado();
@@ -311,6 +322,65 @@ namespace SimulatorForms
                 lista.SetVelocidades(antes);   // Ha dicho que no: volvemos a las velocidades de antes
             }
         }
+
+
+        // Cuenta con cuántos vuelos entrará en conflicto cada vuelo. Devuelve un vector con un número por vuelo
+        private int[] ConflictosDeCadaVuelo()
+        {
+            int[] conflictos = new int[lista.GetNumber()];
+            for (int i = 0; i < lista.GetNumber(); i++)
+            {
+                conflictos[i] = lista.ConflictosDeVuelo(i, distanciaSeguridad);
+            }
+            return conflictos;
+        }
+
+        // Escribe la línea de combustible de la propuesta. Recibe el combustible y el CO2 de antes de los cambios y devuelve el texto
+        private string TextoCombustible(double combustibleAntes, double co2Antes)
+        {
+            double combustibleDespues = lista.CombustibleTotal();
+            double diferencia = combustibleDespues - combustibleAntes;
+            double diferenciaCO2 = lista.CO2Total() - co2Antes;
+
+            // Si gasta más, ponemos un + delante (si gasta menos, el número ya sale con el -)
+            string signo = "";
+            if (diferencia >= 0)
+            {
+                signo = "+";
+            }
+
+            return "Combustible: " + combustibleAntes.ToString("F0") + " → " + combustibleDespues.ToString("F0") + " kg (" +
+                signo + diferencia.ToString("F0") + " kg, " + signo + diferenciaCO2.ToString("F0") + " kg de CO₂)";
+        }
+
+        // Guarda en la base de datos una fila por vuelo con sus conflictos, si ha cambiado de velocidad (0 o 1) y su CO2 de más
+        // Recibe los conflictos, las velocidades y el CO2 de cada vuelo de antes de aplicar los cambios
+        private void GuardarEstadisticas(int[] conflictos, double[] velocidadesAntes, double[] co2Antes)
+        {
+            bool todoBien = true;
+            for (int i = 0; i < lista.GetNumber(); i++)
+            {
+                FlightPlan plan = lista.GetFlightPlan(i);
+
+                int cambio = 0;
+                if (plan.GetVelocidad() != velocidadesAntes[i])
+                {
+                    cambio = 1;
+                }
+                double co2DeMas = plan.CO2HastaDestino() - co2Antes[i];
+
+                if (gestorCompanias.GuardarEstadistica(plan.GetCompania(), conflictos[i], cambio, co2DeMas) == false)
+                {
+                    todoBien = false;
+                }
+            }
+
+            if (todoBien == false)
+            {
+                MessageBox.Show("Los cambios se han aplicado, pero no se han podido guardar las estadísticas en la base de datos.");
+            }
+        }
+
         private void buttonDetener_Click(object sender, EventArgs e)
         {
             timerSimulacion.Stop();
