@@ -55,8 +55,9 @@ namespace FlightLib
             historial.Clear();
         }
 
-        // Carga los vuelos del fichero (id xi yi xf yf velocidad y, si se guardó a mitad, xa ya)
-        // Devuelve 0 si va bien, -1 si no existe, -2 si hay datos mal escritos y -3 si hay una velocidad <= 0
+        // Carga los vuelos del fichero. Cada línea tiene: id compania xi yi xf yf velocidad (y xa ya si se guardó a mitad de simulación)
+        // Recibe el nombre del fichero
+        // Devuelve 0 si va bien, -1 si no existe o no se puede abrir, -2 si hay datos mal escritos y -3 si hay una velocidad no permitida
         public int CargarFichero(string nombreFichero)
         {
             // 1. Leemos todas las líneas y cerramos el fichero enseguida
@@ -84,20 +85,21 @@ namespace FlightLib
                 for (int i = 0; i < lineas.Count; i++)
                 {
                     string[] trozos = lineas[i].Split(' ');
-                    if (trozos.Length == 6 || trozos.Length == 8)
+                    if (trozos.Length == 7 || trozos.Length == 9)   // 7 datos si es un fichero normal, 9 si se guardó a mitad
                     {
-                        double velocidad = Convert.ToDouble(trozos[5]);
-                        FlightPlan plan = new FlightPlan(trozos[0], Convert.ToDouble(trozos[1]), Convert.ToDouble(trozos[2]),
-                                                         Convert.ToDouble(trozos[3]), Convert.ToDouble(trozos[4]), velocidad);
+                        double velocidad = Convert.ToDouble(trozos[6]);
+                        FlightPlan plan = new FlightPlan(trozos[0], Convert.ToDouble(trozos[2]), Convert.ToDouble(trozos[3]),
+                                                         Convert.ToDouble(trozos[4]), Convert.ToDouble(trozos[5]), velocidad);
                         if (plan.VelocidadValida(velocidad) == false)
                         {
                             return -3;
                         }
+                        plan.SetCompania(trozos[1]);
 
                         // Si se guardó a mitad, el vuelo sigue desde donde estaba
-                        if (trozos.Length == 8)
+                        if (trozos.Length == 9)
                         {
-                            plan.SetCurrentPosition(new Position(Convert.ToDouble(trozos[6]), Convert.ToDouble(trozos[7])));
+                            plan.SetCurrentPosition(new Position(Convert.ToDouble(trozos[7]), Convert.ToDouble(trozos[8])));
                         }
                         nuevos.Add(plan);
                     }
@@ -116,7 +118,10 @@ namespace FlightLib
             historial.Clear();
             return 0;
         }
-        // Devuelve true si se ha podido guardar
+
+        // Guarda los vuelos en el fichero, uno por línea: id compania xi yi xf yf velocidad xa ya
+        // (xa ya = posición actual, para poder continuar la simulación otro día)
+        // Recibe el nombre del fichero. Devuelve true si se ha podido guardar y false si no
         public bool GuardarFichero(string nombreFichero)
         {
             try
@@ -125,7 +130,7 @@ namespace FlightLib
                 for (int i = 0; i < vuelos.Count; i++)
                 {
                     FlightPlan p = vuelos[i];
-                    w.WriteLine(p.GetId() + " " + p.GetInitialPosition().GetX() + " " + p.GetInitialPosition().GetY()
+                    w.WriteLine(p.GetId() + " " + p.GetCompania() + " " + p.GetInitialPosition().GetX() + " " + p.GetInitialPosition().GetY()
                         + " " + p.GetFinalPosition().GetX() + " " + p.GetFinalPosition().GetY() + " " + p.GetVelocidad()
                         + " " + p.GetCurrentPosition().GetX() + " " + p.GetCurrentPosition().GetY());
                 }

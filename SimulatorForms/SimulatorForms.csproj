@@ -52,6 +52,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DistanceForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Estilo.cs" />
     <Compile Include="FlightPlansInterface.cs">
       <SubType>Form</SubType>
@@ -65,11 +68,11 @@
     <Compile Include="FlightDataForm.Designer.cs">
       <DependentUpon>FlightDataForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="DistanceForm.cs">
+    <Compile Include="ReproductorForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="DistanceForm.Designer.cs">
-      <DependentUpon>DistanceForm.cs</DependentUpon>
+    <Compile Include="ReproductorForm.Designer.cs">
+      <DependentUpon>ReproductorForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Registro.cs">
       <SubType>Form</SubType>
@@ -103,9 +106,6 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="DistanceForm.resx">
-      <DependentUpon>DistanceForm.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="FlightDataForm.resx">
       <DependentUpon>FlightDataForm.cs</DependentUpon>
     </EmbeddedResource>
@@ -133,8 +133,17 @@
     <EmbeddedResource Include="Registro.resx">
       <DependentUpon>Registro.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="ReproductorForm.resx">
+      <DependentUpon>ReproductorForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Simulation.resx">
       <DependentUpon>Simulation.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="DistanceForm.Designer.cs">
+      <DependentUpon>DistanceForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="DistanceForm.resx">
+      <DependentUpon>DistanceForm.cs</DependentUpon>
     </EmbeddedResource>
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">

@@ -45,13 +45,14 @@ namespace SimulatorForms
             int arriba = estilo.GetAltoCabecera() + 28;
 
             // Cada tarjeta se construye con controles normales de Windows Forms.
-            Panel[] tarjetas = new Panel[6];
+            Panel[] tarjetas = new Panel[7];
             tarjetas[0] = CrearTarjeta("Planes de vuelo", "Escribe los datos de los vuelos", "planes", false, 0);
             tarjetas[1] = CrearTarjeta("Cargar desde fichero", "Abre un fichero con vuelos", "carpeta", false, 1);
             tarjetas[2] = CrearTarjeta("Vuelos de prueba", "Carga los 8 vuelos de ejemplo", "prueba", false, 2);
             tarjetas[3] = CrearTarjeta("Continuar guardada", "Sigue donde lo dejaste", "historial", false, 3);
             tarjetas[4] = CrearTarjeta("Distancia y ciclo", "Ajusta la seguridad y el tiempo", "parametros", false, 4);
             tarjetas[5] = CrearTarjeta("Simulación", "Lanza la simulación", "simulacion", true, 5);
+            tarjetas[6] = CrearTarjeta("Ver caja negra", "Repite una simulación grabada", "play", false, 6);
 
             // Se colocan de dos en dos.
             int i = 0;
@@ -70,7 +71,8 @@ namespace SimulatorForms
             labelVuelos.ForeColor = Color.FromArgb(100, 110, 125);
             labelVuelos.AutoSize = false;
             labelVuelos.TextAlign = ContentAlignment.MiddleLeft;
-            labelVuelos.Location = new Point(margen, arriba + 3 * alto + 2 * separacion + 16);
+            int filas = (tarjetas.Length + 1) / 2;   // tarjetas de dos en dos
+            labelVuelos.Location = new Point(margen, arriba + filas * alto + (filas - 1) * separacion + 16);
             labelVuelos.Size = new Size(2 * ancho + hueco, 24);
             this.Controls.Add(labelVuelos);
 
@@ -165,6 +167,10 @@ namespace SimulatorForms
             else if (accion == 5)
             {
                 control.Click += simulacionToolStripMenuItem_Click;
+            }
+            else if (accion == 6)
+            {
+                control.Click += verCajaNegraToolStripMenuItem_Click;
             }
         }
 
@@ -291,6 +297,34 @@ namespace SimulatorForms
                 MessageBox.Show("Se han cargado " + lista.GetNumber() + " vuelos. Abre Simulación para continuar.");
             }
             ActualizarContador();
+        }
+
+        // Elige un fichero de caja negra con un OpenFileDialog, lo carga y abre el reproductor
+        private void verCajaNegraToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog dialogo = new OpenFileDialog();
+            dialogo.RestoreDirectory = true;
+            dialogo.Title = "Elige una caja negra";
+
+            if (dialogo.ShowDialog() == DialogResult.OK)
+            {
+                Grabacion grabacion = new Grabacion();
+                int resultado = grabacion.CargarFichero(dialogo.FileName);
+
+                if (resultado == -1)
+                {
+                    MessageBox.Show("El fichero no existe o no se puede abrir.");
+                }
+                else if (resultado == -2)
+                {
+                    MessageBox.Show("El fichero no es una caja negra válida: tiene datos mal escritos o no tiene ningún ciclo.");
+                }
+                else
+                {
+                    ReproductorForm f = new ReproductorForm(grabacion);
+                    f.ShowDialog();
+                }
+            }
         }
     }
 }

@@ -17,6 +17,7 @@ namespace FlightLib
         double velocidad;
         double velocidadInicial; // para el Reset
         double velocidadMaxima = 600; // ningún avión puede ir más rápido que esto
+        string compania = "Desconocida";
 
         // Resultado del último cálculo de CalcularMinimo
         double minimoDistancia;
@@ -170,42 +171,16 @@ namespace FlightLib
             currentPosition = initialPosition;
         }
 
+        // getter de atributo compania
         public string GetCompania()
         {
-            // Partimos el identificador por los números: la primera parte son las letras
-            string[] trozos = id.Split('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
-            string prefijo = trozos[0];
-
-            string compania = "Desconocida";
-            if (prefijo == "IB")
-            {
-                compania = "Iberia";
-            }
-            else if (prefijo == "VY" || prefijo == "VLG")
-            {
-                compania = "Vueling";
-            }
-            else if (prefijo == "RYR")
-            {
-                compania = "Ryanair";
-            }
-            else if (prefijo == "EZY")
-            {
-                compania = "easyJet";
-            }
-            else if (prefijo == "AEA")
-            {
-                compania = "Air Europa";
-            }
-            else if (prefijo == "TAP")
-            {
-                compania = "TAP Air Portugal";
-            }
-            else if (prefijo == "KLM")
-            {
-                compania = "KLM";
-            }
             return compania;
+        }
+
+        // setter de atributo compania
+        public void SetCompania(string compania)
+        {
+            this.compania = compania;
         }
         // Dice si ahora mismo este vuelo y el vuelo b están a menos de la distancia de seguridad
         public bool Conflicto(FlightPlan b, double distanciaSeguridad)
