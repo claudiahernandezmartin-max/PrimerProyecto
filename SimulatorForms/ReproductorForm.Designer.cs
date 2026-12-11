@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            this.panelReproductor = new System.Windows.Forms.Panel();
+            this.panelReproductor = new SimulatorForms.PanelDoble();
             this.labelCiclo = new System.Windows.Forms.Label();
             this.labelConflicto = new System.Windows.Forms.Label();
             this.buttonInicio = new System.Windows.Forms.Button();

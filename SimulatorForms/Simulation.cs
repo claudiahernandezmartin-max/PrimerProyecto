@@ -30,6 +30,8 @@ namespace SimulatorForms
         double vientoYNuevo;
         bool modoRadar = false;   // true = se ve la pantalla de radar
         int anguloRadar = 0;      // ángulo de la línea que gira, en grados
+        Aeropuerto aeropuerto = new Aeropuerto();   // pista y rutas de llegada (STAR)
+        bool hayAeropuerto = false;                 // true si se ha podido leer aeropuerto.txt
 
         public Simulation(FlightPlanList lista, double distanciaSeguridad, double tiempoCiclo)
         {
@@ -39,13 +41,26 @@ namespace SimulatorForms
             this.lista = lista;
             this.distanciaSeguridad = distanciaSeguridad;
             this.tiempoCiclo = tiempoCiclo;
-            mapa = new MapaRiesgo(panelSimulacion.Width, panelSimulacion.Height);   
+            mapa = new MapaRiesgo(panelSimulacion.Width, panelSimulacion.Height);
+            hayAeropuerto = (aeropuerto.CargarFichero("Todos los documentos\\aeropuerto.txt") == 0);
 
             CrearAviones();
             ColocarAviones();
             CargarTablaVelocidades();
             EmpezarGrabacion();
             ActualizarEstado();
+        }
+
+        // La ventana entera se pinta de una vez (WS_EX_COMPOSITED): así los aviones, que son PictureBox
+        // transparentes encima del panel, no parpadean cuando se mueven
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ExStyle = cp.ExStyle | 0x02000000;
+                return cp;
+            }
         }
 
         // Aspecto de la ventana: cabecera, botones con icono y tabla con los colores del programa
@@ -72,6 +87,11 @@ namespace SimulatorForms
             labelTormenta.Font = new Font("Segoe UI", 10, FontStyle.Bold);
             labelTormenta.ForeColor = Color.DimGray;
             estilo.PonerBotonSecundario(buttonRadar);
+            // Los dos botones de abajo comparten fila: letra algo más pequeña para que el texto quepa entero
+            estilo.PonerBotonSecundario(buttonSecuencia);
+            estilo.PonerBotonSecundario(buttonInformeCambios);
+            buttonSecuencia.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            buttonInformeCambios.Font = new Font("Segoe UI", 9, FontStyle.Bold);
 
             estilo.PonerEtiqueta(label1);
             label1.Font = new Font("Segoe UI", 11, FontStyle.Bold);
@@ -116,6 +136,12 @@ namespace SimulatorForms
             if (mostrarMapa == true)
             {
                 DibujarMapaRiesgo(g);
+            }
+
+            // Aeropuerto con su pista y sus STAR
+            if (hayAeropuerto == true)
+            {
+                DibujarAeropuerto(g);
             }
 
             // Tormentas, encima del mapa y debajo de los aviones
@@ -861,6 +887,134 @@ namespace SimulatorForms
                 return;
             }
             MessageBox.Show(informe, "Informe de cambios de velocidad");
+        }
+
+        // Dibuja la pista (gris con la línea central blanca), las STAR (líneas a rayas que acaban en la cabecera)
+        // y cada punto de la STAR como un triángulo con su nombre. Recibe el Graphics del panel
+        private void DibujarAeropuerto(Graphics g)
+        {
+            Color colorStar = Color.MediumPurple;
+            Pen lapizStar = new Pen(colorStar, 1.5f);
+            lapizStar.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
+            lapizStar.EndCap = System.Drawing.Drawing2D.LineCap.ArrowAnchor;
+            float xCabecera = (float)aeropuerto.GetCabecera().GetX();
+            float yCabecera = (float)aeropuerto.GetCabecera().GetY();
+
+            // STAR: de un punto al siguiente y del último a la cabecera de la pista
+            for (int s = 0; s < aeropuerto.GetNumStars(); s++)
+            {
+                List<int> puntos = aeropuerto.GetPuntosStar(s);
+                for (int k = 0; k < puntos.Count; k++)
+                {
+                    Position a = aeropuerto.GetPosicionPunto(puntos[k]);
+                    float xSiguiente = xCabecera;
+                    float ySiguiente = yCabecera;
+                    if (k < puntos.Count - 1)
+                    {
+                        xSiguiente = (float)aeropuerto.GetPosicionPunto(puntos[k + 1]).GetX();
+                        ySiguiente = (float)aeropuerto.GetPosicionPunto(puntos[k + 1]).GetY();
+                    }
+                    g.DrawLine(lapizStar, (float)a.GetX(), (float)a.GetY(), xSiguiente, ySiguiente);
+                }
+                // Nombre de la STAR al lado de su primer punto
+                Position primero = aeropuerto.GetPosicionPunto(puntos[0]);
+                g.DrawString(aeropuerto.GetNombreStar(s), estilo.GetFuenteNormal(), Brushes.Gray,
+                    (float)primero.GetX() + 8, (float)primero.GetY() + 6);
+            }
+
+            // Puntos: triángulo y nombre
+            SolidBrush pincelPunto = new SolidBrush(colorStar);
+            for (int i = 0; i < aeropuerto.GetNumPuntos(); i++)
+            {
+                float x = (float)aeropuerto.GetPosicionPunto(i).GetX();
+                float y = (float)aeropuerto.GetPosicionPunto(i).GetY();
+                PointF[] triangulo = { new PointF(x, y - 6), new PointF(x - 6, y + 5), new PointF(x + 6, y + 5) };
+                g.FillPolygon(pincelPunto, triangulo);
+                g.DrawString(aeropuerto.GetNombrePunto(i), new Font("Segoe UI", 8, FontStyle.Bold), pincelPunto, x + 8, y - 10);
+            }
+
+            // Pista: una línea gruesa gris con la línea central blanca a rayas
+            float xFinal = (float)aeropuerto.GetFinalPista().GetX();
+            float yFinal = (float)aeropuerto.GetFinalPista().GetY();
+            g.DrawLine(new Pen(Color.FromArgb(70, 70, 75), 10), xCabecera, yCabecera, xFinal, yFinal);
+            Pen central = new Pen(Color.White, 1);
+            central.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
+            g.DrawLine(central, xCabecera, yCabecera, xFinal, yFinal);
+            g.FillEllipse(Brushes.LimeGreen, xCabecera - 4, yCabecera - 4, 8, 8);   // cabecera: donde se aterriza
+            g.DrawString("✈ " + aeropuerto.GetNombre(), new Font("Segoe UI", 9, FontStyle.Bold), Brushes.DimGray,
+                xCabecera, yCabecera + 10);
+        }
+
+        // Botón Secuencia de aterrizaje: ordena las llegadas por hora, comprueba que haya 3 minutos entre ellas
+        // y, si no los hay, propone frenar a los que vienen detrás
+        private void buttonSecuencia_Click(object sender, EventArgs e)
+        {
+            if (hayAeropuerto == false)
+            {
+                MessageBox.Show("No se ha podido leer el fichero aeropuerto.txt.");
+                return;
+            }
+
+            // Paramos la simulación para que las horas no cambien mientras se mira
+            timerSimulacion.Stop();
+            buttonIniciar.Enabled = true;
+            buttonDetener.Enabled = false;
+            buttonMover.Enabled = true;
+
+            int[] orden = aeropuerto.OrdenDeLlegada(lista);
+            if (orden.Length == 0)
+            {
+                MessageBox.Show("Ningún vuelo va a aterrizar en " + aeropuerto.GetNombre() + ".", "Secuencia de aterrizaje");
+                return;
+            }
+
+            double ahora = lista.MinutosReloj(tiempoCiclo);
+            double[] tiempos = aeropuerto.TiemposConSeparacion(lista, orden);
+
+            // Lista con el orden y la hora de cada uno, y los cambios de velocidad que hacen falta
+            string secuencia = "";
+            string cambios = "";
+            double[] nuevasVelocidades = new double[orden.Length];
+            for (int k = 0; k < orden.Length; k++)
+            {
+                FlightPlan plan = lista.GetFlightPlan(orden[k]);
+                if (k > 0)
+                {
+                    secuencia = secuencia + " · ";
+                }
+                secuencia = secuencia + (k + 1) + "º " + plan.GetId() + " " + lista.HoraTexto(ahora + plan.TiempoHastaLlegada());
+
+                nuevasVelocidades[k] = plan.GetVelocidad();
+                if (tiempos[k] > plan.TiempoHastaLlegada() + 0.001)   // hay que retrasarlo
+                {
+                    nuevasVelocidades[k] = plan.VelocidadParaLlegarEn(tiempos[k]);
+                    cambios = cambios + plan.GetId() + ": llega a las " + lista.HoraTexto(ahora + plan.TiempoHastaLlegada())
+                        + ", solo " + (plan.TiempoHastaLlegada() - tiempos[k - 1]).ToString("F1") + " min después de "
+                        + lista.GetFlightPlan(orden[k - 1]).GetId() + ". Velocidad " + plan.GetVelocidad().ToString("F0")
+                        + " → " + nuevasVelocidades[k].ToString("F0") + " (aterriza a las " + lista.HoraTexto(ahora + tiempos[k]) + ")\n";
+                }
+            }
+
+            string texto = "Llegadas a " + aeropuerto.GetNombre() + ":\n" + secuencia + "\n\n";
+            if (cambios == "")
+            {
+                MessageBox.Show(texto + "Entre cada aterrizaje hay al menos " + aeropuerto.GetSeparacion() + " minutos. Todo en orden.",
+                    "Secuencia de aterrizaje", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            texto = texto + "Hacen falta " + aeropuerto.GetSeparacion() + " minutos entre aterrizajes. Propuesta:\n" + cambios
+                + "\n¿Frenar estos vuelos?";
+            if (MessageBox.Show(texto, "Secuencia de aterrizaje", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+            {
+                for (int k = 0; k < orden.Length; k++)
+                {
+                    lista.GetFlightPlan(orden[k]).SetVelocidad(nuevasVelocidades[k]);
+                }
+                CargarTablaVelocidades();
+                panelSimulacion.Invalidate();
+                ActualizarEstado();
+            }
         }
 
         private void buttonRadar_Click(object sender, EventArgs e)

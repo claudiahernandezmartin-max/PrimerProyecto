@@ -34,7 +34,7 @@ namespace SimulatorForms
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            this.panelSimulacion = new System.Windows.Forms.Panel();
+            this.panelSimulacion = new SimulatorForms.PanelDoble();
             this.buttonMover = new System.Windows.Forms.Button();
             this.buttonIniciar = new System.Windows.Forms.Button();
             this.buttonDetener = new System.Windows.Forms.Button();
@@ -64,6 +64,7 @@ namespace SimulatorForms
             this.labelTormenta = new System.Windows.Forms.Label();
             this.buttonInformeCambios = new System.Windows.Forms.Button();
             this.buttonRadar = new System.Windows.Forms.Button();
+            this.buttonSecuencia = new System.Windows.Forms.Button();
             this.timerRadar = new System.Windows.Forms.Timer(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewVelocidades)).BeginInit();
             this.SuspendLayout();
@@ -148,7 +149,7 @@ namespace SimulatorForms
             // 
             this.labelEstado.Location = new System.Drawing.Point(730, 464);
             this.labelEstado.Name = "labelEstado";
-            this.labelEstado.Size = new System.Drawing.Size(410, 84);
+            this.labelEstado.Size = new System.Drawing.Size(410, 80);
             this.labelEstado.TabIndex = 7;
             this.labelEstado.Text = "Estado";
             // 
@@ -232,9 +233,9 @@ namespace SimulatorForms
             // 
             // buttonCajaNegra
             // 
-            this.buttonCajaNegra.Location = new System.Drawing.Point(20, 599);
+            this.buttonCajaNegra.Location = new System.Drawing.Point(20, 588);
             this.buttonCajaNegra.Name = "buttonCajaNegra";
-            this.buttonCajaNegra.Size = new System.Drawing.Size(234, 65);
+            this.buttonCajaNegra.Size = new System.Drawing.Size(234, 48);
             this.buttonCajaNegra.TabIndex = 15;
             this.buttonCajaNegra.Text = "Guardar caja negra";
             this.buttonCajaNegra.UseVisualStyleBackColor = true;
@@ -250,9 +251,9 @@ namespace SimulatorForms
             // 
             // buttonMapa
             // 
-            this.buttonMapa.Location = new System.Drawing.Point(264, 599);
+            this.buttonMapa.Location = new System.Drawing.Point(264, 588);
             this.buttonMapa.Name = "buttonMapa";
-            this.buttonMapa.Size = new System.Drawing.Size(180, 65);
+            this.buttonMapa.Size = new System.Drawing.Size(180, 48);
             this.buttonMapa.TabIndex = 21;
             this.buttonMapa.Text = "Mapa de riesgos";
             this.buttonMapa.UseVisualStyleBackColor = true;
@@ -261,7 +262,7 @@ namespace SimulatorForms
             // labelRadio
             // 
             this.labelRadio.AutoSize = true;
-            this.labelRadio.Location = new System.Drawing.Point(454, 599);
+            this.labelRadio.Location = new System.Drawing.Point(454, 588);
             this.labelRadio.Name = "labelRadio";
             this.labelRadio.Size = new System.Drawing.Size(91, 16);
             this.labelRadio.TabIndex = 22;
@@ -269,7 +270,7 @@ namespace SimulatorForms
             // 
             // textBoxRadio
             // 
-            this.textBoxRadio.Location = new System.Drawing.Point(454, 622);
+            this.textBoxRadio.Location = new System.Drawing.Point(454, 611);
             this.textBoxRadio.Name = "textBoxRadio";
             this.textBoxRadio.Size = new System.Drawing.Size(80, 22);
             this.textBoxRadio.TabIndex = 23;
@@ -278,15 +279,15 @@ namespace SimulatorForms
             // labelViento
             // 
             this.labelViento.AutoSize = true;
-            this.labelViento.Location = new System.Drawing.Point(545, 599);
+            this.labelViento.Location = new System.Drawing.Point(545, 588);
             this.labelViento.Name = "labelViento";
-            this.labelViento.Size = new System.Drawing.Size(110, 16);
+            this.labelViento.Size = new System.Drawing.Size(150, 16);
             this.labelViento.TabIndex = 24;
             this.labelViento.Text = "Viento x,y (-3 a 3) ";
             // 
             // textBoxVientoX
             // 
-            this.textBoxVientoX.Location = new System.Drawing.Point(545, 622);
+            this.textBoxVientoX.Location = new System.Drawing.Point(545, 611);
             this.textBoxVientoX.Name = "textBoxVientoX";
             this.textBoxVientoX.Size = new System.Drawing.Size(60, 22);
             this.textBoxVientoX.TabIndex = 25;
@@ -294,7 +295,7 @@ namespace SimulatorForms
             // 
             // textBoxVientoY
             // 
-            this.textBoxVientoY.Location = new System.Drawing.Point(615, 622);
+            this.textBoxVientoY.Location = new System.Drawing.Point(615, 611);
             this.textBoxVientoY.Name = "textBoxVientoY";
             this.textBoxVientoY.Size = new System.Drawing.Size(60, 22);
             this.textBoxVientoY.TabIndex = 26;
@@ -302,9 +303,9 @@ namespace SimulatorForms
             // 
             // buttonAnadirTormenta
             // 
-            this.buttonAnadirTormenta.Location = new System.Drawing.Point(737, 599);
+            this.buttonAnadirTormenta.Location = new System.Drawing.Point(737, 588);
             this.buttonAnadirTormenta.Name = "buttonAnadirTormenta";
-            this.buttonAnadirTormenta.Size = new System.Drawing.Size(200, 65);
+            this.buttonAnadirTormenta.Size = new System.Drawing.Size(200, 48);
             this.buttonAnadirTormenta.TabIndex = 27;
             this.buttonAnadirTormenta.Text = "Añadir tormenta";
             this.buttonAnadirTormenta.UseVisualStyleBackColor = true;
@@ -312,9 +313,9 @@ namespace SimulatorForms
             // 
             // buttonQuitarTormentas
             // 
-            this.buttonQuitarTormentas.Location = new System.Drawing.Point(947, 599);
+            this.buttonQuitarTormentas.Location = new System.Drawing.Point(947, 588);
             this.buttonQuitarTormentas.Name = "buttonQuitarTormentas";
-            this.buttonQuitarTormentas.Size = new System.Drawing.Size(200, 65);
+            this.buttonQuitarTormentas.Size = new System.Drawing.Size(200, 48);
             this.buttonQuitarTormentas.TabIndex = 28;
             this.buttonQuitarTormentas.Text = "Quitar tormentas";
             this.buttonQuitarTormentas.UseVisualStyleBackColor = true;
@@ -322,26 +323,36 @@ namespace SimulatorForms
             // 
             // labelTormenta
             // 
-            this.labelTormenta.Location = new System.Drawing.Point(20, 680);
+            this.labelTormenta.Location = new System.Drawing.Point(20, 644);
             this.labelTormenta.Name = "labelTormenta";
-            this.labelTormenta.Size = new System.Drawing.Size(700, 30);
+            this.labelTormenta.Size = new System.Drawing.Size(700, 28);
             this.labelTormenta.TabIndex = 29;
             // 
             // buttonInformeCambios
             // 
-            this.buttonInformeCambios.Location = new System.Drawing.Point(737, 676);
+            this.buttonInformeCambios.Location = new System.Drawing.Point(737, 642);
             this.buttonInformeCambios.Name = "buttonInformeCambios";
-            this.buttonInformeCambios.Size = new System.Drawing.Size(410, 36);
+            this.buttonInformeCambios.Size = new System.Drawing.Size(200, 34);
             this.buttonInformeCambios.TabIndex = 30;
             this.buttonInformeCambios.Text = "Informe de cambios";
             this.buttonInformeCambios.UseVisualStyleBackColor = true;
             this.buttonInformeCambios.Click += new System.EventHandler(this.buttonInformeCambios_Click);
             // 
+            // buttonSecuencia
+            // 
+            this.buttonSecuencia.Location = new System.Drawing.Point(947, 642);
+            this.buttonSecuencia.Name = "buttonSecuencia";
+            this.buttonSecuencia.Size = new System.Drawing.Size(200, 34);
+            this.buttonSecuencia.TabIndex = 32;
+            this.buttonSecuencia.Text = "Secuencia de aterrizaje";
+            this.buttonSecuencia.UseVisualStyleBackColor = true;
+            this.buttonSecuencia.Click += new System.EventHandler(this.buttonSecuencia_Click);
+            // 
             // buttonRadar
             // 
-            this.buttonRadar.Location = new System.Drawing.Point(947, 551);
+            this.buttonRadar.Location = new System.Drawing.Point(947, 545);
             this.buttonRadar.Name = "buttonRadar";
-            this.buttonRadar.Size = new System.Drawing.Size(200, 40);
+            this.buttonRadar.Size = new System.Drawing.Size(200, 38);
             this.buttonRadar.TabIndex = 31;
             this.buttonRadar.Text = "Modo Radar";
             this.buttonRadar.UseVisualStyleBackColor = true;
@@ -355,9 +366,10 @@ namespace SimulatorForms
             // Simulation
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1197, 720);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+            this.ClientSize = new System.Drawing.Size(1197, 680);
             this.Controls.Add(this.buttonRadar);
+            this.Controls.Add(this.buttonSecuencia);
             this.Controls.Add(this.buttonInformeCambios);
             this.Controls.Add(this.labelTormenta);
             this.Controls.Add(this.buttonQuitarTormentas);
@@ -424,6 +436,7 @@ namespace SimulatorForms
         private Label labelTormenta;
         private Button buttonInformeCambios;
         internal Button buttonRadar;
+        private Button buttonSecuencia;
         private Timer timerRadar;
     }
 }

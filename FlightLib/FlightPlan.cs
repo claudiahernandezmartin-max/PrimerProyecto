@@ -227,6 +227,12 @@ namespace FlightLib
             return currentPosition.Distancia(finalPosition) / (velocidad / 60); 
         }
 
+        // Devuelve la velocidad que tendría que llevar para llegar al destino dentro de los minutos que recibe
+        public double VelocidadParaLlegarEn(double minutos)
+        {
+            return currentPosition.Distancia(finalPosition) / minutos * 60;
+        }
+
         // Devuelve la componente X de la velocidad (por minuto). Es 0 si ya ha llegado
         public double GetVelocidadX()
         {
