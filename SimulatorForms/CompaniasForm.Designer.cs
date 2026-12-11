@@ -43,18 +43,20 @@
             // dataGridViewCompanias
             // 
             this.dataGridViewCompanias.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dataGridViewCompanias.Location = new System.Drawing.Point(51, 70);
+            this.dataGridViewCompanias.Location = new System.Drawing.Point(34, 45);
+            this.dataGridViewCompanias.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.dataGridViewCompanias.Name = "dataGridViewCompanias";
             this.dataGridViewCompanias.RowHeadersWidth = 82;
             this.dataGridViewCompanias.RowTemplate.Height = 33;
-            this.dataGridViewCompanias.Size = new System.Drawing.Size(560, 220);
+            this.dataGridViewCompanias.Size = new System.Drawing.Size(442, 182);
             this.dataGridViewCompanias.TabIndex = 0;
             // 
             // buttonAnadir
             // 
-            this.buttonAnadir.Location = new System.Drawing.Point(217, 411);
+            this.buttonAnadir.Location = new System.Drawing.Point(100, 249);
+            this.buttonAnadir.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.buttonAnadir.Name = "buttonAnadir";
-            this.buttonAnadir.Size = new System.Drawing.Size(87, 49);
+            this.buttonAnadir.Size = new System.Drawing.Size(144, 63);
             this.buttonAnadir.TabIndex = 1;
             this.buttonAnadir.Text = "Anadir";
             this.buttonAnadir.UseVisualStyleBackColor = true;
@@ -62,9 +64,10 @@
             // 
             // buttonBorrar
             // 
-            this.buttonBorrar.Location = new System.Drawing.Point(351, 411);
+            this.buttonBorrar.Location = new System.Drawing.Point(275, 249);
+            this.buttonBorrar.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.buttonBorrar.Name = "buttonBorrar";
-            this.buttonBorrar.Size = new System.Drawing.Size(94, 49);
+            this.buttonBorrar.Size = new System.Drawing.Size(122, 63);
             this.buttonBorrar.TabIndex = 2;
             this.buttonBorrar.Text = "Borrar";
             this.buttonBorrar.UseVisualStyleBackColor = true;
@@ -73,56 +76,62 @@
             // labelNombre
             // 
             this.labelNombre.AutoSize = true;
-            this.labelNombre.Location = new System.Drawing.Point(719, 70);
+            this.labelNombre.Location = new System.Drawing.Point(529, 48);
+            this.labelNombre.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.labelNombre.Name = "labelNombre";
-            this.labelNombre.Size = new System.Drawing.Size(87, 25);
+            this.labelNombre.Size = new System.Drawing.Size(56, 16);
             this.labelNombre.TabIndex = 3;
             this.labelNombre.Text = "Nombre";
             // 
             // labelTelefono
             // 
             this.labelTelefono.AutoSize = true;
-            this.labelTelefono.Location = new System.Drawing.Point(728, 186);
+            this.labelTelefono.Location = new System.Drawing.Point(535, 122);
+            this.labelTelefono.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.labelTelefono.Name = "labelTelefono";
-            this.labelTelefono.Size = new System.Drawing.Size(96, 25);
+            this.labelTelefono.Size = new System.Drawing.Size(61, 16);
             this.labelTelefono.TabIndex = 4;
             this.labelTelefono.Text = "Telefono";
             // 
             // labelEmail
             // 
             this.labelEmail.AutoSize = true;
-            this.labelEmail.Location = new System.Drawing.Point(719, 333);
+            this.labelEmail.Location = new System.Drawing.Point(529, 216);
+            this.labelEmail.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.labelEmail.Name = "labelEmail";
-            this.labelEmail.Size = new System.Drawing.Size(65, 25);
+            this.labelEmail.Size = new System.Drawing.Size(41, 16);
             this.labelEmail.TabIndex = 5;
             this.labelEmail.Text = "Email";
             // 
             // textBoxNombre
             // 
-            this.textBoxNombre.Location = new System.Drawing.Point(724, 119);
+            this.textBoxNombre.Location = new System.Drawing.Point(533, 79);
+            this.textBoxNombre.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.textBoxNombre.Name = "textBoxNombre";
-            this.textBoxNombre.Size = new System.Drawing.Size(100, 31);
+            this.textBoxNombre.Size = new System.Drawing.Size(117, 22);
             this.textBoxNombre.TabIndex = 6;
             // 
             // textBoxTelefono
             // 
-            this.textBoxTelefono.Location = new System.Drawing.Point(724, 259);
+            this.textBoxTelefono.Location = new System.Drawing.Point(533, 169);
+            this.textBoxTelefono.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.textBoxTelefono.Name = "textBoxTelefono";
-            this.textBoxTelefono.Size = new System.Drawing.Size(8, 31);
+            this.textBoxTelefono.Size = new System.Drawing.Size(135, 22);
             this.textBoxTelefono.TabIndex = 7;
             // 
             // textBoxEmail
             // 
-            this.textBoxEmail.Location = new System.Drawing.Point(724, 384);
+            this.textBoxEmail.Location = new System.Drawing.Point(533, 249);
+            this.textBoxEmail.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.textBoxEmail.Name = "textBoxEmail";
-            this.textBoxEmail.Size = new System.Drawing.Size(100, 31);
+            this.textBoxEmail.Size = new System.Drawing.Size(135, 22);
             this.textBoxEmail.TabIndex = 8;
             // 
             // CompaniasForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(12F, 25F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(955, 542);
+            this.ClientSize = new System.Drawing.Size(741, 347);
             this.Controls.Add(this.textBoxEmail);
             this.Controls.Add(this.textBoxTelefono);
             this.Controls.Add(this.textBoxNombre);
@@ -132,6 +141,7 @@
             this.Controls.Add(this.buttonBorrar);
             this.Controls.Add(this.buttonAnadir);
             this.Controls.Add(this.dataGridViewCompanias);
+            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Name = "CompaniasForm";
             this.Text = "CompaniasForm";
             this.Load += new System.EventHandler(this.CompaniasForm_Load);
