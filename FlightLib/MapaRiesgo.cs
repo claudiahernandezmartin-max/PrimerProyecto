@@ -36,7 +36,7 @@ namespace FlightLib
                 {
                     Position a = lista.GetFlightPlan(i).GetCurrentPosition();
                     Position b = lista.GetFlightPlan(j).GetCurrentPosition();
-                    if (a.Distancia(b) < 2 * D)
+                    if (lista.GetFlightPlan(i).MismoNivel(lista.GetFlightPlan(j)) && a.Distancia(b) < 2 * D)
                     {
                         double xMedio = (a.GetX() + b.GetX()) / 2;
                         double yMedio = (a.GetY() + b.GetY()) / 2;

@@ -20,6 +20,10 @@ namespace FlightLib
         double xMaxima = 680;
         double yMaxima = 560;
         string compania = "Desconocida";
+        int nivel = 300;            // nivel de vuelo en cientos de pies (300 = FL300 = 30.000 pies)
+        int nivelInicial = 300;     // para volver al nivel de antes con «Originales»
+        int nivelMinimo = 100;
+        int nivelMaximo = 450;
 
         // Modelo de consumo (kg de combustible por unidad de distancia): constanteMotor / v + constanteAire * v * v
         double constanteMotor = 675;     // cuanto más lento va, más tiempo está el motor encendido
@@ -103,6 +107,47 @@ namespace FlightLib
         public void RestaurarVelocidadInicial()
         {
             velocidad = velocidadInicial;
+        }
+
+        // getter del atributo nivel
+        public int GetNivel()
+        {
+            return nivel;
+        }
+
+        // setter del atributo nivel. Solo lo cambia si está entre el mínimo y el máximo
+        // Devuelve true si lo ha cambiado y false si no
+        public bool SetNivel(int nivel)
+        {
+            if (nivel < nivelMinimo || nivel > nivelMaximo)
+            {
+                return false;
+            }
+            this.nivel = nivel;
+            return true;
+        }
+
+        // Vuelve a poner el nivel con el que se creó el vuelo
+        public void RestaurarNivelInicial()
+        {
+            nivel = nivelInicial;
+        }
+
+        public int GetNivelMinimo()
+        {
+            return nivelMinimo;
+        }
+
+        public int GetNivelMaximo()
+        {
+            return nivelMaximo;
+        }
+
+        // Dice si este vuelo y el vuelo b van a la misma altura: menos de 10 niveles (1.000 pies) de diferencia
+        // Si no van a la misma altura, no puede haber conflicto entre ellos
+        public bool MismoNivel(FlightPlan b)
+        {
+            return Math.Abs(nivel - b.nivel) < 10;
         }
 
         // getter de atributo id
@@ -215,7 +260,7 @@ namespace FlightLib
         public bool Conflicto(FlightPlan b, double distanciaSeguridad)
         {  
             bool conflicto = false;
-            if (this.currentPosition.Distancia(b.currentPosition) < distanciaSeguridad)
+            if (MismoNivel(b) && this.currentPosition.Distancia(b.currentPosition) < distanciaSeguridad)
                 conflicto = true;
              
             return conflicto;
@@ -364,10 +409,10 @@ namespace FlightLib
             return minimoDistancia;
         }
 
-        // Dice si que si sigue como van, los dos aviones entrarán en conflicto
+        // Dice si que si sigue como van, los dos aviones entrarán en conflicto (si van a distinto nivel, nunca)
         public bool HabraConflicto(FlightPlan b, double distanciaSeguridad)
         {
-            return DistanciaMinima(b) < distanciaSeguridad;
+            return MismoNivel(b) && DistanciaMinima(b) < distanciaSeguridad;
         }
 
         

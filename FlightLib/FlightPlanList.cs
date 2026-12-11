@@ -57,7 +57,7 @@ namespace FlightLib
             historial.Clear();
         }
 
-        // Carga los vuelos del fichero. Cada línea tiene: id compania xi yi xf yf velocidad (y xa ya si se guardó a mitad de simulación)
+        // Carga los vuelos del fichero. Cada línea tiene: id compania xi yi xf yf velocidad (y xa ya nivel si se guardó a mitad de simulación)
         // Recibe el nombre del fichero
         // Devuelve 0 si va bien, -1 si no existe o no se puede abrir, -2 si hay datos mal escritos y -3 si hay una velocidad no permitida
         public int CargarFichero(string nombreFichero)
@@ -87,7 +87,8 @@ namespace FlightLib
                 for (int i = 0; i < lineas.Count; i++)
                 {
                     string[] trozos = lineas[i].Split(' ');
-                    if (trozos.Length == 7 || trozos.Length == 9)   // 7 datos si es un fichero normal, 9 si se guardó a mitad
+                    // 7 datos si es un fichero normal, 9 si se guardó a mitad y 10 si además lleva el nivel
+                    if (trozos.Length == 7 || trozos.Length == 9 || trozos.Length == 10)
                     {
                         double velocidad = Convert.ToDouble(trozos[6]);
                         FlightPlan plan = new FlightPlan(trozos[0], Convert.ToDouble(trozos[2]), Convert.ToDouble(trozos[3]),
@@ -99,9 +100,18 @@ namespace FlightLib
                         plan.SetCompania(trozos[1]);
 
                         // Si se guardó a mitad, el vuelo sigue desde donde estaba
-                        if (trozos.Length == 9)
+                        if (trozos.Length == 9 || trozos.Length == 10)
                         {
                             plan.SetCurrentPosition(new Position(Convert.ToDouble(trozos[7]), Convert.ToDouble(trozos[8])));
+                        }
+
+                        // Si lleva el nivel, se lo ponemos (si no, se queda en el de por defecto)
+                        if (trozos.Length == 10)
+                        {
+                            if (plan.SetNivel(Convert.ToInt32(trozos[9])) == false)
+                            {
+                                return -2;   // nivel fuera de los permitidos
+                            }
                         }
                         if (plan.PosicionesValidas() == false)
                         {
@@ -125,7 +135,7 @@ namespace FlightLib
             return 0;
         }
 
-        // Guarda los vuelos en el fichero, uno por línea: id compania xi yi xf yf velocidad xa ya
+        // Guarda los vuelos en el fichero, uno por línea: id compania xi yi xf yf velocidad xa ya nivel
         // (xa ya = posición actual, para poder continuar la simulación otro día)
         // Recibe el nombre del fichero. Devuelve true si se ha podido guardar y false si no
         public bool GuardarFichero(string nombreFichero)
@@ -138,7 +148,7 @@ namespace FlightLib
                     FlightPlan p = vuelos[i];
                     w.WriteLine(p.GetId() + " " + p.GetCompania() + " " + p.GetInitialPosition().GetX() + " " + p.GetInitialPosition().GetY()
                         + " " + p.GetFinalPosition().GetX() + " " + p.GetFinalPosition().GetY() + " " + p.GetVelocidad()
-                        + " " + p.GetCurrentPosition().GetX() + " " + p.GetCurrentPosition().GetY());
+                        + " " + p.GetCurrentPosition().GetX() + " " + p.GetCurrentPosition().GetY() + " " + p.GetNivel());
                 }
                 w.Close();   // sin Close el fichero se queda vacío
                 return true;
@@ -328,6 +338,27 @@ namespace FlightLib
             for (int i = 0; i < vuelos.Count; i++)
             {
                 vuelos[i].RestaurarVelocidadInicial();
+                vuelos[i].RestaurarNivelInicial();
+            }
+        }
+
+        // Devuelve un vector con el nivel de cada vuelo
+        public int[] GetNiveles()
+        {
+            int[] n = new int[vuelos.Count];
+            for (int i = 0; i < vuelos.Count; i++)
+            {
+                n[i] = vuelos[i].GetNivel();
+            }
+            return n;
+        }
+
+        // Pone a cada vuelo el nivel que hay en el vector n
+        public void SetNiveles(int[] n)
+        {
+            for (int i = 0; i < vuelos.Count && i < n.Length; i++)
+            {
+                vuelos[i].SetNivel(n[i]);
             }
         }
 
@@ -387,7 +418,7 @@ namespace FlightLib
                 for (int j = i + 1; j < vuelos.Count; j++)
                 {
                     double d = vuelos[i].DistanciaMinima(vuelos[j]);
-                    if (d < D)
+                    if (vuelos[i].MismoNivel(vuelos[j]) && d < D)
                     {
                         conflictoA = i;
                         conflictoB = j;
@@ -542,6 +573,57 @@ namespace FlightLib
                 }
             }
             return ContarConflictosFuturos(D);
+        }
+
+        // Para los conflictos que no se arreglan con la velocidad: prueba a subir 20 niveles (2.000 pies)
+        // uno de los dos vuelos y, si no sirve, a bajarlo 20. Primero el segundo vuelo y luego el primero.
+        // Recibe la distancia de seguridad. Devuelve cuántos conflictos quedan sin resolver
+        public int ResolverConNiveles(double D)
+        {
+            for (int i = 0; i < vuelos.Count; i++)
+            {
+                for (int j = i + 1; j < vuelos.Count; j++)
+                {
+                    if (vuelos[i].HabraConflicto(vuelos[j], D) == true)
+                    {
+                        if (CambiarNivel(j, D) == false)
+                        {
+                            CambiarNivel(i, D);
+                        }
+                    }
+                }
+            }
+            return ContarConflictosFuturos(D);
+        }
+
+        // Prueba a subir y a bajar 20 niveles el vuelo f. Se queda con el cambio si el vuelo tiene menos conflictos que antes
+        // Devuelve true si lo ha cambiado y false si lo ha dejado como estaba
+        private bool CambiarNivel(int f, double D)
+        {
+            int original = vuelos[f].GetNivel();
+            int conflictosAntes = ConflictosDeVuelo(f, D);
+
+            // Probamos subiendo (SetNivel devuelve false si el nivel no está permitido)
+            if (vuelos[f].SetNivel(original + 20) == true)
+            {
+                if (ConflictosDeVuelo(f, D) < conflictosAntes)
+                {
+                    return true;
+                }
+            }
+
+            // Probamos bajando
+            if (vuelos[f].SetNivel(original - 20) == true)
+            {
+                if (ConflictosDeVuelo(f, D) < conflictosAntes)
+                {
+                    return true;
+                }
+            }
+
+            // No ha servido: lo dejamos como estaba
+            vuelos[f].SetNivel(original);
+            return false;
         }
 
         // Suma el combustible que gastarán todos los vuelos hasta su destino. No recibe nada y devuelve los kg

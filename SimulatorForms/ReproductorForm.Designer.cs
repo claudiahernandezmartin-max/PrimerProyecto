@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            this.panelReproductor = new SimulatorForms.PanelDoble();
+            this.panelReproductor = new System.Windows.Forms.PictureBox();
             this.labelCiclo = new System.Windows.Forms.Label();
             this.labelConflicto = new System.Windows.Forms.Label();
             this.buttonInicio = new System.Windows.Forms.Button();
@@ -143,7 +143,7 @@
 
         #endregion
 
-        private System.Windows.Forms.Panel panelReproductor;
+        private System.Windows.Forms.PictureBox panelReproductor;
         private System.Windows.Forms.Label labelCiclo;
         private System.Windows.Forms.Label labelConflicto;
         private System.Windows.Forms.Button buttonAdelante;

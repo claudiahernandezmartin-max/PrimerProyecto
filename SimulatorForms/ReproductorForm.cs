@@ -100,14 +100,15 @@ namespace SimulatorForms
                     f++;
                 }
 
-                // El avión en su posición de la foto actual, con su identificador
+                // El avión en su posición de la foto actual, con su identificador y su nivel de vuelo
                 Position actual = grabacion.GetPosicion(fotoActual, v);
                 if (actual != null)
                 {
                     float x = (float)actual.GetX();
                     float y = (float)actual.GetY();
                     estilo.DibujarAvion(g, x, y, 0.12f, Angulo(v), color);
-                    g.DrawString(grabacion.GetId(v), estilo.GetFuenteNormal(), new SolidBrush(color), x + 12, y + 8);
+                    string texto = grabacion.GetId(v) + "\nFL" + grabacion.GetNivel(fotoActual, v);
+                    g.DrawString(texto, estilo.GetFuenteNormal(), new SolidBrush(color), x + 12, y + 8);
                 }
                 v++;
             }

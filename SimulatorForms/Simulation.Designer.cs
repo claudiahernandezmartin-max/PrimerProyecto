@@ -34,7 +34,7 @@ namespace SimulatorForms
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            this.panelSimulacion = new SimulatorForms.PanelDoble();
+            this.panelSimulacion = new System.Windows.Forms.PictureBox();
             this.buttonMover = new System.Windows.Forms.Button();
             this.buttonIniciar = new System.Windows.Forms.Button();
             this.buttonDetener = new System.Windows.Forms.Button();
@@ -47,6 +47,7 @@ namespace SimulatorForms
             this.dataGridViewVelocidades = new System.Windows.Forms.DataGridView();
             this.columnaVuelo = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.columnaVelocidad = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.columnaNivel = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.buttonVelocidadesOriginales = new System.Windows.Forms.Button();
             this.labelDistancia = new System.Windows.Forms.Label();
             this.buttonGuardar = new System.Windows.Forms.Button();
@@ -160,7 +161,7 @@ namespace SimulatorForms
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(137, 16);
             this.label1.TabIndex = 8;
-            this.label1.Text = "Vuelos y velocidades";
+            this.label1.Text = "Vuelos, velocidades y niveles (clic para cambiar)";
             // 
             // dataGridViewVelocidades
             // 
@@ -170,7 +171,8 @@ namespace SimulatorForms
             this.dataGridViewVelocidades.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridViewVelocidades.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.columnaVuelo,
-            this.columnaVelocidad});
+            this.columnaVelocidad,
+            this.columnaNivel});
             this.dataGridViewVelocidades.Location = new System.Drawing.Point(730, 160);
             this.dataGridViewVelocidades.Name = "dataGridViewVelocidades";
             this.dataGridViewVelocidades.RowHeadersVisible = false;
@@ -188,9 +190,15 @@ namespace SimulatorForms
             // 
             // columnaVelocidad
             // 
-            this.columnaVelocidad.HeaderText = "Velocidad (clic para cambiarla)";
+            this.columnaVelocidad.HeaderText = "Velocidad";
             this.columnaVelocidad.MinimumWidth = 6;
             this.columnaVelocidad.Name = "columnaVelocidad";
+            // 
+            // columnaNivel
+            // 
+            this.columnaNivel.HeaderText = "Nivel (FL)";
+            this.columnaNivel.MinimumWidth = 6;
+            this.columnaNivel.Name = "columnaNivel";
             // 
             // buttonVelocidadesOriginales
             // 
@@ -406,7 +414,7 @@ namespace SimulatorForms
 
         #endregion
 
-        private System.Windows.Forms.Panel panelSimulacion;
+        private System.Windows.Forms.PictureBox panelSimulacion;
         private System.Windows.Forms.Label labelHora;
         private System.Windows.Forms.Button buttonMover;
         private System.Windows.Forms.Button buttonIniciar;
@@ -420,6 +428,7 @@ namespace SimulatorForms
         private DataGridView dataGridViewVelocidades;
         private DataGridViewTextBoxColumn columnaVuelo;
         private DataGridViewTextBoxColumn columnaVelocidad;
+        private DataGridViewTextBoxColumn columnaNivel;
         private Button buttonVelocidadesOriginales;
         private Label labelDistancia;
         private Button buttonGuardar;

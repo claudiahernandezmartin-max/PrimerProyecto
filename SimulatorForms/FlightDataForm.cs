@@ -43,15 +43,16 @@ namespace SimulatorForms
         // Rellena la tabla con los datos de todos los vuelos (como el grid del BLO2)
         private void CargarDatos()
         {
-            dataGridViewVuelos.ColumnCount = 8;
+            dataGridViewVuelos.ColumnCount = 9;
             dataGridViewVuelos.Columns[0].HeaderText = "Identificador";
             dataGridViewVuelos.Columns[1].HeaderText = "Compañía";
             dataGridViewVuelos.Columns[2].HeaderText = "Velocidad";
-            dataGridViewVuelos.Columns[3].HeaderText = "Posición actual";
-            dataGridViewVuelos.Columns[4].HeaderText = "Ha llegado";
-            dataGridViewVuelos.Columns[5].HeaderText = "Llegada";
-            dataGridViewVuelos.Columns[6].HeaderText = "Teléfono";
-            dataGridViewVuelos.Columns[7].HeaderText = "Email";
+            dataGridViewVuelos.Columns[3].HeaderText = "Nivel";
+            dataGridViewVuelos.Columns[4].HeaderText = "Posición actual";
+            dataGridViewVuelos.Columns[5].HeaderText = "Ha llegado";
+            dataGridViewVuelos.Columns[6].HeaderText = "Llegada";
+            dataGridViewVuelos.Columns[7].HeaderText = "Teléfono";
+            dataGridViewVuelos.Columns[8].HeaderText = "Email";
 
             dataGridViewVuelos.RowCount = lista.GetNumber();   // tantas filas como vuelos
             for (int j = 0; j < lista.GetNumber(); j++)
@@ -69,12 +70,13 @@ namespace SimulatorForms
                 dataGridViewVuelos.Rows[j].Cells[0].Value = plan.GetId();
                 dataGridViewVuelos.Rows[j].Cells[1].Value = plan.GetCompania();
                 dataGridViewVuelos.Rows[j].Cells[2].Value = plan.GetVelocidad().ToString("F2");
-                dataGridViewVuelos.Rows[j].Cells[3].Value = "(" + plan.GetCurrentPosition().GetX().ToString("F2") + ", "
+                dataGridViewVuelos.Rows[j].Cells[3].Value = "FL" + plan.GetNivel();
+                dataGridViewVuelos.Rows[j].Cells[4].Value = "(" + plan.GetCurrentPosition().GetX().ToString("F2") + ", "
                                                            + plan.GetCurrentPosition().GetY().ToString("F2") + ")";
-                dataGridViewVuelos.Rows[j].Cells[4].Value = llegado;
-                dataGridViewVuelos.Rows[j].Cells[5].Value = horaLlegada;
-                dataGridViewVuelos.Rows[j].Cells[6].Value = gestorCompanias.BuscarTelefono(plan.GetCompania());   
-                dataGridViewVuelos.Rows[j].Cells[7].Value = gestorCompanias.BuscarEmail(plan.GetCompania());      
+                dataGridViewVuelos.Rows[j].Cells[5].Value = llegado;
+                dataGridViewVuelos.Rows[j].Cells[6].Value = horaLlegada;
+                dataGridViewVuelos.Rows[j].Cells[7].Value = gestorCompanias.BuscarTelefono(plan.GetCompania());
+                dataGridViewVuelos.Rows[j].Cells[8].Value = gestorCompanias.BuscarEmail(plan.GetCompania());
             }
         }
 

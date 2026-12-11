@@ -7,17 +7,23 @@ namespace FlightLib
     // Aeropuerto con su pista y sus rutas de llegada (STAR). Se lee de un fichero como este:
     //   AEROPUERTO Valencia
     //   PISTA 440 420 560 420          (cabecera x y, final x y: los aviones aterrizan en la cabecera)
-    //   PUNTO ROMPI 120 120            (punto de la STAR con su nombre y su posición)
-    //   STAR ROMPI1 ROMPI LOGRO        (nombre de la STAR y los puntos por los que pasa, hasta la pista)
+    //   PUNTO ROMPI 120 120 LOGRO      (nombre, posición y el punto que va después; PISTA si después ya viene la pista)
+    //   STAR ROMPI1 ROMPI              (nombre de la STAR y el punto donde empieza)
     public class Aeropuerto
     {
         string nombre = "";
-        Position cabecera;                                   // inicio de la pista: donde aterrizan
+        Position cabecera;            // inicio de la pista: donde aterrizan
         Position finalPista;
+
+        // Puntos de las STAR: la posición i de cada lista es del mismo punto
         List<string> nombresPuntos = new List<string>();
         List<Position> posicionesPuntos = new List<Position>();
+        List<string> siguientes = new List<string>();     // nombre del punto que va después, o "PISTA"
+
+        // STAR: la posición i de cada lista es de la misma STAR
         List<string> nombresStars = new List<string>();
-        List<List<int>> puntosStars = new List<List<int>>();  // para cada STAR, las posiciones de sus puntos en las listas de arriba
+        List<string> iniciosStars = new List<string>();   // nombre del punto donde empieza
+
         double radioLlegada = 30;     // un vuelo va a este aeropuerto si su destino está a menos de esto de la cabecera
         double separacion = 3;        // minutos mínimos entre dos aterrizajes
 
@@ -57,25 +63,16 @@ namespace FlightLib
                         cabecera = new Position(Convert.ToDouble(trozos[1]), Convert.ToDouble(trozos[2]));
                         finalPista = new Position(Convert.ToDouble(trozos[3]), Convert.ToDouble(trozos[4]));
                     }
-                    else if (trozos[0] == "PUNTO" && trozos.Length == 4)
+                    else if (trozos[0] == "PUNTO" && trozos.Length == 5)
                     {
                         nombresPuntos.Add(trozos[1]);
                         posicionesPuntos.Add(new Position(Convert.ToDouble(trozos[2]), Convert.ToDouble(trozos[3])));
+                        siguientes.Add(trozos[4]);
                     }
-                    else if (trozos[0] == "STAR" && trozos.Length >= 3)
+                    else if (trozos[0] == "STAR" && trozos.Length == 3)
                     {
-                        List<int> puntos = new List<int>();
-                        for (int k = 2; k < trozos.Length; k++)
-                        {
-                            int p = BuscarPunto(trozos[k]);
-                            if (p == -1)
-                            {
-                                return -2;   // la STAR usa un punto que no está definido antes
-                            }
-                            puntos.Add(p);
-                        }
                         nombresStars.Add(trozos[1]);
-                        puntosStars.Add(puntos);
+                        iniciosStars.Add(trozos[2]);
                     }
                     else if (lineas[i] != "")
                     {
@@ -88,9 +85,24 @@ namespace FlightLib
                 return -2;
             }
 
+            // 3. Comprobamos que no falte nada
             if (cabecera == null)
             {
                 return -2;   // sin pista no hay aeropuerto
+            }
+            for (int i = 0; i < siguientes.Count; i++)
+            {
+                if (siguientes[i] != "PISTA" && BuscarPunto(siguientes[i]) == -1)
+                {
+                    return -2;   // el punto siguiente no existe
+                }
+            }
+            for (int i = 0; i < iniciosStars.Count; i++)
+            {
+                if (BuscarPunto(iniciosStars[i]) == -1)
+                {
+                    return -2;   // la STAR empieza en un punto que no existe
+                }
             }
             return 0;
         }
@@ -138,6 +150,16 @@ namespace FlightLib
             return posicionesPuntos[i];
         }
 
+        // Devuelve la posición del punto que va después del punto i (la cabecera si después viene la pista)
+        public Position GetPosicionSiguiente(int i)
+        {
+            if (siguientes[i] == "PISTA")
+            {
+                return cabecera;
+            }
+            return posicionesPuntos[BuscarPunto(siguientes[i])];
+        }
+
         public int GetNumStars()
         {
             return nombresStars.Count;
@@ -148,10 +170,10 @@ namespace FlightLib
             return nombresStars[s];
         }
 
-        // Devuelve los puntos (su posición en la lista de puntos) de la STAR s, en orden
-        public List<int> GetPuntosStar(int s)
+        // Devuelve la posición del punto donde empieza la STAR s
+        public Position GetInicioStar(int s)
         {
-            return puntosStars[s];
+            return posicionesPuntos[BuscarPunto(iniciosStars[s])];
         }
 
         public double GetSeparacion()
@@ -165,20 +187,35 @@ namespace FlightLib
             return plan.HasArrived() == false && plan.GetFinalPosition().Distancia(cabecera) < radioLlegada;
         }
 
-        // Devuelve las posiciones en la lista de los vuelos que van a este aeropuerto,
-        // ordenados por el tiempo que les falta para llegar (selección directa)
-        public int[] OrdenDeLlegada(FlightPlanList lista)
+        // Cuenta cuántos vuelos de la lista van a aterrizar en este aeropuerto
+        public int ContarLlegadas(FlightPlanList lista)
         {
-            // 1. Nos quedamos con los vuelos que vienen aquí
-            List<int> llegadas = new List<int>();
+            int n = 0;
             for (int i = 0; i < lista.GetNumber(); i++)
             {
                 if (EsLlegada(lista.GetFlightPlan(i)))
                 {
-                    llegadas.Add(i);
+                    n++;
                 }
             }
-            int[] orden = llegadas.ToArray();
+            return n;
+        }
+
+        // Devuelve un vector con las posiciones en la lista de los vuelos que van a este aeropuerto,
+        // ordenados por el tiempo que les falta para llegar (selección directa)
+        public int[] OrdenDeLlegada(FlightPlanList lista)
+        {
+            // 1. Metemos en el vector los vuelos que vienen aquí
+            int[] orden = new int[ContarLlegadas(lista)];
+            int n = 0;
+            for (int i = 0; i < lista.GetNumber(); i++)
+            {
+                if (EsLlegada(lista.GetFlightPlan(i)))
+                {
+                    orden[n] = i;
+                    n++;
+                }
+            }
 
             // 2. Selección directa: en cada vuelta buscamos el que llega antes de los que quedan y lo ponemos delante
             for (int i = 0; i < orden.Length - 1; i++)

@@ -11,6 +11,7 @@ namespace FlightLib
     public class Grabacion
     {
         List<List<Position>> fotos = new List<List<Position>>(); // una foto por ciclo, con la posición de cada vuelo
+        List<List<int>> niveles = new List<List<int>>();         // en cada foto, el nivel de cada vuelo (igual que fotos)
         List<string> ids = new List<string>();                   // identificador de cada vuelo (mismo orden que en las fotos)
         List<bool> conflictos = new List<bool>();                // true si en esa foto había conflicto
 
@@ -19,6 +20,7 @@ namespace FlightLib
         public void Empezar(FlightPlanList lista)
         {
             fotos.Clear();
+            niveles.Clear();
             conflictos.Clear();
             ids.Clear();
             for (int i = 0; i < lista.GetNumber(); i++)
@@ -32,11 +34,14 @@ namespace FlightLib
         public void AnadirFoto(FlightPlanList lista, bool hayConflicto)
         {
             List<Position> foto = new List<Position>();
+            List<int> nivelesFoto = new List<int>();
             for (int i = 0; i < lista.GetNumber(); i++)
             {
                 foto.Add(lista.GetFlightPlan(i).GetCurrentPosition());
+                nivelesFoto.Add(lista.GetFlightPlan(i).GetNivel());
             }
             fotos.Add(foto);
+            niveles.Add(nivelesFoto);
             conflictos.Add(hayConflicto);
         }
 
@@ -46,6 +51,7 @@ namespace FlightLib
             if (fotos.Count > 0)
             {
                 fotos.RemoveAt(fotos.Count - 1);
+                niveles.RemoveAt(niveles.Count - 1);
                 conflictos.RemoveAt(conflictos.Count - 1);
             }
         }
@@ -86,6 +92,20 @@ namespace FlightLib
             return fotos[foto][v];
         }
 
+        // Devuelve el nivel del vuelo v en la foto indicada, o 0 si la foto o el vuelo no existen
+        public int GetNivel(int foto, int v)
+        {
+            if (foto < 0 || foto >= niveles.Count)
+            {
+                return 0;
+            }
+            if (v < 0 || v >= niveles[foto].Count)
+            {
+                return 0;
+            }
+            return niveles[foto][v];
+        }
+
         // Dice si en la foto indicada había conflicto. Si la foto no existe, devuelve false
         public bool HabiaConflicto(int foto)
         {
@@ -97,7 +117,7 @@ namespace FlightLib
         }
 
         // Guarda la grabación en un fichero: la primera línea con los identificadores
-        // y después una línea por foto con x1 y1 x2 y2 ... conflicto (0 o 1)
+        // y después una línea por foto con x1 y1 nivel1 x2 y2 nivel2 ... conflicto (0 o 1)
         // Recibe el nombre del fichero y devuelve true si se ha podido guardar
         public bool GuardarFichero(string nombre)
         {
@@ -125,7 +145,7 @@ namespace FlightLib
                     string linea = "";
                     for (int v = 0; v < fotos[f].Count; v++)
                     {
-                        linea = linea + fotos[f][v].GetX() + " " + fotos[f][v].GetY() + " ";
+                        linea = linea + fotos[f][v].GetX() + " " + fotos[f][v].GetY() + " " + niveles[f][v] + " ";
                     }
                     if (conflictos[f] == true)
                     {
@@ -159,6 +179,7 @@ namespace FlightLib
             int resultado = 0;
             List<string> nuevosIds = new List<string>();
             List<List<Position>> nuevasFotos = new List<List<Position>>();
+            List<List<int>> nuevosNiveles = new List<List<int>>();
             List<bool> nuevosConflictos = new List<bool>();
 
             // Primero abrimos el fichero: si falla, no existe o no se puede abrir
@@ -189,7 +210,8 @@ namespace FlightLib
                     }
                 }
 
-                // Resto de líneas: una foto en cada una (2 números por vuelo y el conflicto)
+                // Resto de líneas: una foto en cada una (x, y y nivel de cada vuelo y el conflicto)
+                // Las cajas negras antiguas no tienen nivel (solo x e y): entonces ponemos 300
                 string linea = F.ReadLine();
                 while (linea != null && resultado == 0)
                 {
@@ -197,20 +219,39 @@ namespace FlightLib
                     if (linea != "") // las líneas vacías se saltan
                     {
                         string[] trozos = linea.Split(' ');
-                        if (trozos.Length != nuevosIds.Count * 2 + 1)
+                        int datosPorVuelo = 0;
+                        if (trozos.Length == nuevosIds.Count * 3 + 1)
+                        {
+                            datosPorVuelo = 3;
+                        }
+                        else if (trozos.Length == nuevosIds.Count * 2 + 1)
+                        {
+                            datosPorVuelo = 2;
+                        }
+
+                        if (datosPorVuelo == 0)
                         {
                             resultado = -2;
                         }
                         else
                         {
                             List<Position> foto = new List<Position>();
+                            List<int> nivelesFoto = new List<int>();
                             for (int v = 0; v < nuevosIds.Count; v++)
                             {
-                                double x = Convert.ToDouble(trozos[2 * v]);
-                                double y = Convert.ToDouble(trozos[2 * v + 1]);
+                                double x = Convert.ToDouble(trozos[datosPorVuelo * v]);
+                                double y = Convert.ToDouble(trozos[datosPorVuelo * v + 1]);
                                 foto.Add(new Position(x, y));
+
+                                int nivel = 300;
+                                if (datosPorVuelo == 3)
+                                {
+                                    nivel = Convert.ToInt32(trozos[datosPorVuelo * v + 2]);
+                                }
+                                nivelesFoto.Add(nivel);
                             }
                             nuevasFotos.Add(foto);
+                            nuevosNiveles.Add(nivelesFoto);
 
                             // El último dato es el conflicto: tiene que ser 0 o 1
                             string ultimo = trozos[trozos.Length - 1];
@@ -249,6 +290,7 @@ namespace FlightLib
             {
                 ids = nuevosIds;
                 fotos = nuevasFotos;
+                niveles = nuevosNiveles;
                 conflictos = nuevosConflictos;
             }
             return resultado;

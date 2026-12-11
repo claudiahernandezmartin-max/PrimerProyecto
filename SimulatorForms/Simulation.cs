@@ -42,25 +42,16 @@ namespace SimulatorForms
             this.distanciaSeguridad = distanciaSeguridad;
             this.tiempoCiclo = tiempoCiclo;
             mapa = new MapaRiesgo(panelSimulacion.Width, panelSimulacion.Height);
-            hayAeropuerto = (aeropuerto.CargarFichero("Todos los documentos\\aeropuerto.txt") == 0);
+            if (aeropuerto.CargarFichero("Todos los documentos\\aeropuerto.txt") == 0)
+            {
+                hayAeropuerto = true;
+            }
 
             CrearAviones();
             ColocarAviones();
             CargarTablaVelocidades();
             EmpezarGrabacion();
             ActualizarEstado();
-        }
-
-        // La ventana entera se pinta de una vez (WS_EX_COMPOSITED): así los aviones, que son PictureBox
-        // transparentes encima del panel, no parpadean cuando se mueven
-        protected override CreateParams CreateParams
-        {
-            get
-            {
-                CreateParams cp = base.CreateParams;
-                cp.ExStyle = cp.ExStyle | 0x02000000;
-                return cp;
-            }
         }
 
         // Aspecto de la ventana: cabecera, botones con icono y tabla con los colores del programa
@@ -178,8 +169,8 @@ namespace SimulatorForms
                 g.FillEllipse(estilo.PincelSuave(colorElipse), x - radio, y - radio, radio * 2, radio * 2);
                 g.DrawEllipse(estilo.LapizElipse(colorElipse), x - radio, y - radio, radio * 2, radio * 2);
 
-                // Identificador al lado del avión
-                g.DrawString(plan.GetId(), estilo.GetFuenteNormal(), new SolidBrush(color), x + 12, y + 8);
+                // Identificador y nivel de vuelo al lado del avión
+                g.DrawString(plan.GetId() + "\nFL" + plan.GetNivel(), estilo.GetFuenteNormal(), new SolidBrush(color), x + 12, y + 8);
 
                 i++;
             }
@@ -321,6 +312,7 @@ namespace SimulatorForms
 
             string texto = "Identificador: " + plan.GetId() + "\nCompañía: " + plan.GetCompania() +
                 "\nVelocidad: " + plan.GetVelocidad().ToString("F2") +
+                "\nNivel de vuelo: FL" + plan.GetNivel() +
                 "\nPosición actual: (" + plan.GetCurrentPosition().GetX().ToString("F2") + ", " +
                                          plan.GetCurrentPosition().GetY().ToString("F2") + ")" +
                 "\nDestino: (" + plan.GetFinalPosition().GetX().ToString("F2") + ", " +
@@ -365,26 +357,43 @@ namespace SimulatorForms
             
             double[] combustibleVueloAntes = lista.GetCombustibleDeCadaVuelo();   // Persona 4: para cambios_velocidad.txt
 
-            int sinResolver = lista.ResolverConflictos(distanciaSeguridad);
-            double[] despues = lista.GetVelocidades();
+            int[] nivelesAntes = lista.GetNiveles();
 
-            // Escribimos solo los vuelos que cambian de velocidad
+            int sinResolver = lista.ResolverConflictos(distanciaSeguridad);
+            if (sinResolver > 0)
+            {
+                // Lo que no se arregla con la velocidad, se intenta subiendo o bajando aviones 2.000 pies
+                sinResolver = lista.ResolverConNiveles(distanciaSeguridad);
+            }
+            double[] despues = lista.GetVelocidades();
+            int[] nivelesDespues = lista.GetNiveles();
+
+            // Escribimos solo los vuelos que cambian de velocidad o de nivel
             string texto = "";
             for (int i = 0; i < despues.Length; i++)
             {
                 if (despues[i] != antes[i])
                 {
-                    texto = texto + lista.GetFlightPlan(i).GetId() + ": " + antes[i].ToString("F2") + " -> " + despues[i].ToString("F2") + "\n";
+                    texto = texto + lista.GetFlightPlan(i).GetId() + ": velocidad " + antes[i].ToString("F2") + " -> " + despues[i].ToString("F2") + "\n";
+                }
+                if (nivelesDespues[i] != nivelesAntes[i])
+                {
+                    string accion = "subir";
+                    if (nivelesDespues[i] < nivelesAntes[i])
+                    {
+                        accion = "bajar";
+                    }
+                    texto = texto + lista.GetFlightPlan(i).GetId() + ": " + accion + " 2.000 pies, FL" + nivelesAntes[i] + " -> FL" + nivelesDespues[i] + "\n";
                 }
             }
 
             if (texto == "")
             {
-                MessageBox.Show("No se ha podido resolver ningún conflicto cambiando las velocidades.");
+                MessageBox.Show("No se ha podido resolver ningún conflicto cambiando las velocidades ni los niveles.");
                 return;
             }
 
-            texto = "Cambios de velocidad propuestos:\n\n" + texto;
+            texto = "Cambios propuestos:\n\n" + texto;
             texto = texto + "\n" + TextoCombustible(combustibleAntes, co2TotalAntes) + "\n";   // Persona 1
             if (sinResolver > 0)
             {
@@ -407,6 +416,7 @@ namespace SimulatorForms
             else
             {
                 lista.SetVelocidades(antes);   // Ha dicho que no: volvemos a las velocidades de antes
+                lista.SetNiveles(nivelesAntes);   // y a los niveles de antes
             }
         }
 
@@ -567,7 +577,7 @@ namespace SimulatorForms
             while (i < lista.GetNumber())
             {
                 FlightPlan plan = lista.GetFlightPlan(i);
-                dataGridViewVelocidades.Rows.Add(plan.GetId(), plan.GetVelocidad().ToString("F2"));
+                dataGridViewVelocidades.Rows.Add(plan.GetId(), plan.GetVelocidad().ToString("F2"), plan.GetNivel());
                 i++;
             }
         }
@@ -581,7 +591,16 @@ namespace SimulatorForms
         // Cuando el usuario cambia una velocidad en la tabla: la aplica y reinicia la simulación
         private void dataGridViewVelocidades_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0 || e.RowIndex >= lista.GetNumber() || e.ColumnIndex != 1)
+            if (e.RowIndex < 0 || e.RowIndex >= lista.GetNumber())
+            {
+                return;
+            }
+            if (e.ColumnIndex == 2)
+            {
+                CambiarNivelDesdeTabla(e.RowIndex);
+                return;
+            }
+            if (e.ColumnIndex != 1)
             {
                 return;
             }
@@ -612,6 +631,33 @@ namespace SimulatorForms
             {
                 Reiniciar();   // Los aviones vuelven al principio con la velocidad nueva
             }
+        }
+
+        // Cuando el usuario cambia un nivel en la tabla: lo aplica sin reiniciar (el avión sube o baja donde está)
+        // Recibe la fila de la tabla, que es la misma posición que el vuelo en la lista
+        private void CambiarNivelDesdeTabla(int fila)
+        {
+            FlightPlan plan = lista.GetFlightPlan(fila);
+            DataGridViewCell celda = dataGridViewVelocidades.Rows[fila].Cells[2];
+            string error = "El nivel tiene que ser un número entero entre " + plan.GetNivelMinimo() + " y " + plan.GetNivelMaximo() + " (por ejemplo 320 = FL320).";
+
+            try
+            {
+                int nuevo = Convert.ToInt32(celda.Value);
+                if (plan.SetNivel(nuevo) == false)
+                {
+                    MessageBox.Show(error);
+                }
+            }
+            catch (Exception)   // letras, decimales, números enormes...
+            {
+                MessageBox.Show(error);
+            }
+
+            // En la celda se queda el nivel que tiene el vuelo (el nuevo o, si era malo, el de antes)
+            celda.Value = plan.GetNivel();
+            panelSimulacion.Invalidate();
+            ActualizarEstado();
         }
 
         // Guarda los vuelos, con su posición actual, en el fichero "vuelos_guardados.txt"
@@ -890,47 +936,35 @@ namespace SimulatorForms
         }
 
         // Dibuja la pista (gris con la línea central blanca), las STAR (líneas a rayas que acaban en la cabecera)
-        // y cada punto de la STAR como un triángulo con su nombre. Recibe el Graphics del panel
+        // y cada punto de la STAR como un punto morado con su nombre. Recibe el Graphics del panel
         private void DibujarAeropuerto(Graphics g)
         {
-            Color colorStar = Color.MediumPurple;
-            Pen lapizStar = new Pen(colorStar, 1.5f);
+            Pen lapizStar = new Pen(Color.MediumPurple, 2);
             lapizStar.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
             lapizStar.EndCap = System.Drawing.Drawing2D.LineCap.ArrowAnchor;
+            SolidBrush pincelPunto = new SolidBrush(Color.MediumPurple);
             float xCabecera = (float)aeropuerto.GetCabecera().GetX();
             float yCabecera = (float)aeropuerto.GetCabecera().GetY();
 
-            // STAR: de un punto al siguiente y del último a la cabecera de la pista
-            for (int s = 0; s < aeropuerto.GetNumStars(); s++)
-            {
-                List<int> puntos = aeropuerto.GetPuntosStar(s);
-                for (int k = 0; k < puntos.Count; k++)
-                {
-                    Position a = aeropuerto.GetPosicionPunto(puntos[k]);
-                    float xSiguiente = xCabecera;
-                    float ySiguiente = yCabecera;
-                    if (k < puntos.Count - 1)
-                    {
-                        xSiguiente = (float)aeropuerto.GetPosicionPunto(puntos[k + 1]).GetX();
-                        ySiguiente = (float)aeropuerto.GetPosicionPunto(puntos[k + 1]).GetY();
-                    }
-                    g.DrawLine(lapizStar, (float)a.GetX(), (float)a.GetY(), xSiguiente, ySiguiente);
-                }
-                // Nombre de la STAR al lado de su primer punto
-                Position primero = aeropuerto.GetPosicionPunto(puntos[0]);
-                g.DrawString(aeropuerto.GetNombreStar(s), estilo.GetFuenteNormal(), Brushes.Gray,
-                    (float)primero.GetX() + 8, (float)primero.GetY() + 6);
-            }
-
-            // Puntos: triángulo y nombre
-            SolidBrush pincelPunto = new SolidBrush(colorStar);
+            // Cada punto: una línea a rayas hasta el punto siguiente (o hasta la pista), el punto y su nombre
             for (int i = 0; i < aeropuerto.GetNumPuntos(); i++)
             {
                 float x = (float)aeropuerto.GetPosicionPunto(i).GetX();
                 float y = (float)aeropuerto.GetPosicionPunto(i).GetY();
-                PointF[] triangulo = { new PointF(x, y - 6), new PointF(x - 6, y + 5), new PointF(x + 6, y + 5) };
-                g.FillPolygon(pincelPunto, triangulo);
-                g.DrawString(aeropuerto.GetNombrePunto(i), new Font("Segoe UI", 8, FontStyle.Bold), pincelPunto, x + 8, y - 10);
+                float xSiguiente = (float)aeropuerto.GetPosicionSiguiente(i).GetX();
+                float ySiguiente = (float)aeropuerto.GetPosicionSiguiente(i).GetY();
+
+                g.DrawLine(lapizStar, x, y, xSiguiente, ySiguiente);
+                g.FillEllipse(pincelPunto, x - 5, y - 5, 10, 10);
+                g.DrawString(aeropuerto.GetNombrePunto(i), estilo.GetFuenteNormal(), pincelPunto, x + 8, y - 12);
+            }
+
+            // Nombre de cada STAR debajo del punto donde empieza
+            for (int s = 0; s < aeropuerto.GetNumStars(); s++)
+            {
+                float x = (float)aeropuerto.GetInicioStar(s).GetX();
+                float y = (float)aeropuerto.GetInicioStar(s).GetY();
+                g.DrawString(aeropuerto.GetNombreStar(s), estilo.GetFuenteNormal(), Brushes.Gray, x + 8, y + 6);
             }
 
             // Pista: una línea gruesa gris con la línea central blanca a rayas
@@ -941,8 +975,7 @@ namespace SimulatorForms
             central.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
             g.DrawLine(central, xCabecera, yCabecera, xFinal, yFinal);
             g.FillEllipse(Brushes.LimeGreen, xCabecera - 4, yCabecera - 4, 8, 8);   // cabecera: donde se aterriza
-            g.DrawString("✈ " + aeropuerto.GetNombre(), new Font("Segoe UI", 9, FontStyle.Bold), Brushes.DimGray,
-                xCabecera, yCabecera + 10);
+            g.DrawString("Aeropuerto de " + aeropuerto.GetNombre(), estilo.GetFuenteNormal(), Brushes.DimGray, xCabecera, yCabecera + 10);
         }
 
         // Botón Secuencia de aterrizaje: ordena las llegadas por hora, comprueba que haya 3 minutos entre ellas
@@ -978,20 +1011,22 @@ namespace SimulatorForms
             for (int k = 0; k < orden.Length; k++)
             {
                 FlightPlan plan = lista.GetFlightPlan(orden[k]);
+                double llegada = plan.TiempoHastaLlegada();
                 if (k > 0)
                 {
                     secuencia = secuencia + " · ";
                 }
-                secuencia = secuencia + (k + 1) + "º " + plan.GetId() + " " + lista.HoraTexto(ahora + plan.TiempoHastaLlegada());
+                secuencia = secuencia + (k + 1) + "º " + plan.GetId() + " " + lista.HoraTexto(ahora + llegada);
 
                 nuevasVelocidades[k] = plan.GetVelocidad();
-                if (tiempos[k] > plan.TiempoHastaLlegada() + 0.001)   // hay que retrasarlo
+                if (tiempos[k] != llegada)   // TiemposConSeparacion lo ha retrasado: hay que frenarlo
                 {
                     nuevasVelocidades[k] = plan.VelocidadParaLlegarEn(tiempos[k]);
-                    cambios = cambios + plan.GetId() + ": llega a las " + lista.HoraTexto(ahora + plan.TiempoHastaLlegada())
-                        + ", solo " + (plan.TiempoHastaLlegada() - tiempos[k - 1]).ToString("F1") + " min después de "
-                        + lista.GetFlightPlan(orden[k - 1]).GetId() + ". Velocidad " + plan.GetVelocidad().ToString("F0")
-                        + " → " + nuevasVelocidades[k].ToString("F0") + " (aterriza a las " + lista.HoraTexto(ahora + tiempos[k]) + ")\n";
+                    string anterior = lista.GetFlightPlan(orden[k - 1]).GetId();
+                    double hueco = llegada - tiempos[k - 1];
+                    cambios = cambios + plan.GetId() + ": llega solo " + hueco.ToString("F1") + " min después de " + anterior + ". ";
+                    cambios = cambios + "Velocidad " + plan.GetVelocidad().ToString("F0") + " → " + nuevasVelocidades[k].ToString("F0");
+                    cambios = cambios + " (aterriza a las " + lista.HoraTexto(ahora + tiempos[k]) + ")\n";
                 }
             }
 
@@ -1108,7 +1143,7 @@ namespace SimulatorForms
                 g.DrawLine(new Pen(pincel, 1), x, y, xFuturo, yFuturo);
 
                 // Ficha de datos, como en los radares reales: identificador y velocidad
-                string ficha = plan.GetId() + "\n" + plan.GetVelocidad().ToString("F0") + " kt";
+                string ficha = plan.GetId() + "\n" + plan.GetVelocidad().ToString("F0") + " kt · FL" + plan.GetNivel();
                 g.DrawString(ficha, estilo.GetFuenteNormal(), pincel, x + 8, y - 18);
 
                 // Une con una línea roja discontinua cada pareja de aviones que va a tener un conflicto
