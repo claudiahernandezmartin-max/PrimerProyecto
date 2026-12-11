@@ -66,5 +66,17 @@ namespace FlightLib
         {
             return radio;
         }
+
+        // getter del viento en x
+        public double GetVientoX()
+        {
+            return vientoX;
+        }
+
+        // getter del viento en y
+        public double GetVientoY()
+        {
+            return vientoY;
+        }
     }
 }

@@ -41,35 +41,39 @@
             // dataGridViewEstadisticas
             // 
             this.dataGridViewEstadisticas.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dataGridViewEstadisticas.Location = new System.Drawing.Point(29, 155);
+            this.dataGridViewEstadisticas.Location = new System.Drawing.Point(19, 74);
+            this.dataGridViewEstadisticas.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.dataGridViewEstadisticas.Name = "dataGridViewEstadisticas";
             this.dataGridViewEstadisticas.RowHeadersWidth = 82;
             this.dataGridViewEstadisticas.RowTemplate.Height = 33;
-            this.dataGridViewEstadisticas.Size = new System.Drawing.Size(380, 380);
+            this.dataGridViewEstadisticas.Size = new System.Drawing.Size(391, 268);
             this.dataGridViewEstadisticas.TabIndex = 0;
             // 
             // labelGrafico
             // 
             this.labelGrafico.AutoSize = true;
-            this.labelGrafico.Location = new System.Drawing.Point(836, 82);
+            this.labelGrafico.Location = new System.Drawing.Point(557, 42);
+            this.labelGrafico.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.labelGrafico.Name = "labelGrafico";
-            this.labelGrafico.Size = new System.Drawing.Size(81, 25);
+            this.labelGrafico.Size = new System.Drawing.Size(50, 16);
             this.labelGrafico.TabIndex = 1;
             this.labelGrafico.Text = "Grafico";
             // 
             // panelGrafico
             // 
-            this.panelGrafico.Location = new System.Drawing.Point(649, 155);
+            this.panelGrafico.Location = new System.Drawing.Point(433, 74);
+            this.panelGrafico.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.panelGrafico.Name = "panelGrafico";
-            this.panelGrafico.Size = new System.Drawing.Size(460, 340);
+            this.panelGrafico.Size = new System.Drawing.Size(307, 268);
             this.panelGrafico.TabIndex = 2;
             this.panelGrafico.Paint += new System.Windows.Forms.PaintEventHandler(this.panelGrafico_Paint);
             // 
             // buttonConflictos
             // 
-            this.buttonConflictos.Location = new System.Drawing.Point(125, 643);
+            this.buttonConflictos.Location = new System.Drawing.Point(83, 387);
+            this.buttonConflictos.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.buttonConflictos.Name = "buttonConflictos";
-            this.buttonConflictos.Size = new System.Drawing.Size(147, 42);
+            this.buttonConflictos.Size = new System.Drawing.Size(133, 52);
             this.buttonConflictos.TabIndex = 3;
             this.buttonConflictos.Text = "Conflictos";
             this.buttonConflictos.UseVisualStyleBackColor = true;
@@ -77,9 +81,10 @@
             // 
             // buttonCambios
             // 
-            this.buttonCambios.Location = new System.Drawing.Point(370, 643);
+            this.buttonCambios.Location = new System.Drawing.Point(253, 387);
+            this.buttonCambios.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.buttonCambios.Name = "buttonCambios";
-            this.buttonCambios.Size = new System.Drawing.Size(130, 42);
+            this.buttonCambios.Size = new System.Drawing.Size(125, 52);
             this.buttonCambios.TabIndex = 4;
             this.buttonCambios.Text = "Cambios";
             this.buttonCambios.UseVisualStyleBackColor = true;
@@ -87,9 +92,10 @@
             // 
             // buttonCO2
             // 
-            this.buttonCO2.Location = new System.Drawing.Point(623, 643);
+            this.buttonCO2.Location = new System.Drawing.Point(410, 387);
+            this.buttonCO2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.buttonCO2.Name = "buttonCO2";
-            this.buttonCO2.Size = new System.Drawing.Size(127, 42);
+            this.buttonCO2.Size = new System.Drawing.Size(117, 52);
             this.buttonCO2.TabIndex = 5;
             this.buttonCO2.Text = "CO2";
             this.buttonCO2.UseVisualStyleBackColor = true;
@@ -97,9 +103,10 @@
             // 
             // buttonBorrar
             // 
-            this.buttonBorrar.Location = new System.Drawing.Point(877, 644);
+            this.buttonBorrar.Location = new System.Drawing.Point(560, 387);
+            this.buttonBorrar.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.buttonBorrar.Name = "buttonBorrar";
-            this.buttonBorrar.Size = new System.Drawing.Size(122, 40);
+            this.buttonBorrar.Size = new System.Drawing.Size(129, 52);
             this.buttonBorrar.TabIndex = 6;
             this.buttonBorrar.Text = "Borrar";
             this.buttonBorrar.UseVisualStyleBackColor = true;
@@ -107,9 +114,9 @@
             // 
             // EstadisticasForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(12F, 25F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1218, 794);
+            this.ClientSize = new System.Drawing.Size(812, 508);
             this.Controls.Add(this.buttonBorrar);
             this.Controls.Add(this.buttonCO2);
             this.Controls.Add(this.buttonCambios);
@@ -117,6 +124,7 @@
             this.Controls.Add(this.panelGrafico);
             this.Controls.Add(this.labelGrafico);
             this.Controls.Add(this.dataGridViewEstadisticas);
+            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Name = "EstadisticasForm";
             this.Text = "EstadisticasForm";
             this.Load += new System.EventHandler(this.EstadisticasForm_Load);

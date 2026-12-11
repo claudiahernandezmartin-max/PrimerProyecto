@@ -63,6 +63,8 @@ namespace SimulatorForms
             this.buttonQuitarTormentas = new System.Windows.Forms.Button();
             this.labelTormenta = new System.Windows.Forms.Label();
             this.buttonInformeCambios = new System.Windows.Forms.Button();
+            this.buttonRadar = new System.Windows.Forms.Button();
+            this.timerRadar = new System.Windows.Forms.Timer(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewVelocidades)).BeginInit();
             this.SuspendLayout();
             // 
@@ -242,7 +244,7 @@ namespace SimulatorForms
             // 
             this.labelHora.Location = new System.Drawing.Point(730, 556);
             this.labelHora.Name = "labelHora";
-            this.labelHora.Size = new System.Drawing.Size(410, 30);
+            this.labelHora.Size = new System.Drawing.Size(207, 30);
             this.labelHora.TabIndex = 20;
             this.labelHora.Text = "Hora: 08:00";
             // 
@@ -335,11 +337,27 @@ namespace SimulatorForms
             this.buttonInformeCambios.UseVisualStyleBackColor = true;
             this.buttonInformeCambios.Click += new System.EventHandler(this.buttonInformeCambios_Click);
             // 
+            // buttonRadar
+            // 
+            this.buttonRadar.Location = new System.Drawing.Point(947, 551);
+            this.buttonRadar.Name = "buttonRadar";
+            this.buttonRadar.Size = new System.Drawing.Size(200, 40);
+            this.buttonRadar.TabIndex = 31;
+            this.buttonRadar.Text = "Modo Radar";
+            this.buttonRadar.UseVisualStyleBackColor = true;
+            this.buttonRadar.Click += new System.EventHandler(this.buttonRadar_Click);
+            // 
+            // timerRadar
+            // 
+            this.timerRadar.Interval = 50;
+            this.timerRadar.Tick += new System.EventHandler(this.timerRadar_Tick);
+            // 
             // Simulation
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1160, 720);
+            this.ClientSize = new System.Drawing.Size(1197, 720);
+            this.Controls.Add(this.buttonRadar);
             this.Controls.Add(this.buttonInformeCambios);
             this.Controls.Add(this.labelTormenta);
             this.Controls.Add(this.buttonQuitarTormentas);
@@ -405,5 +423,7 @@ namespace SimulatorForms
         private Button buttonQuitarTormentas;
         private Label labelTormenta;
         private Button buttonInformeCambios;
+        internal Button buttonRadar;
+        private Timer timerRadar;
     }
 }

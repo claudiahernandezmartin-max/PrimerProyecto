@@ -24,10 +24,13 @@ namespace SimulatorForms
         Color colorRiesgoMedio = Color.FromArgb(130, Color.Gold);
         Color colorRiesgoAlto = Color.FromArgb(130, Color.Red);
 
-        bool esperandoTormenta = false;   // Persona 4: true después de pulsar «Añadir tormenta», hasta el clic en el panel
-        double radioNuevo;                // Persona 4: datos de la tormenta que se va a poner
+        bool esperandoTormenta = false;   // true después de pulsar «Añadir tormenta», hasta el clic en el panel
+        double radioNuevo;                // datos de la tormenta que se va a poner
         double vientoXNuevo;
         double vientoYNuevo;
+        bool modoRadar = false;   // true = se ve la pantalla de radar
+        int anguloRadar = 0;      // ángulo de la línea que gira, en grados
+
         public Simulation(FlightPlanList lista, double distanciaSeguridad, double tiempoCiclo)
         {
             InitializeComponent();
@@ -68,6 +71,7 @@ namespace SimulatorForms
             estilo.PonerEtiqueta(labelTormenta);
             labelTormenta.Font = new Font("Segoe UI", 10, FontStyle.Bold);
             labelTormenta.ForeColor = Color.DimGray;
+            estilo.PonerBotonSecundario(buttonRadar);
 
             estilo.PonerEtiqueta(label1);
             label1.Font = new Font("Segoe UI", 11, FontStyle.Bold);
@@ -88,6 +92,7 @@ namespace SimulatorForms
             ayudaDistancias.Location = new Point(buttonVelocidadesOriginales.Left, buttonVerDatos.Bottom + 3);
             ayudaDistancias.Size = new Size(410, 18);
             this.Controls.Add(ayudaDistancias);
+
         }
 
         private void panelSimulacion_Paint(object sender, PaintEventArgs e)
@@ -95,16 +100,24 @@ namespace SimulatorForms
             Graphics g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; // bordes suaves
 
+            if (modoRadar == true)
+            {
+                DibujarRadar(g);
+                return;   // en modo radar no se dibuja la vista normal
+            }
+
             // Cuadrícula suave (cada 50 unidades) y borde del panel
             estilo.DibujarCuadricula(g, panelSimulacion.Width, panelSimulacion.Height, 50);
             g.DrawRectangle(Pens.LightSteelBlue, 0, 0,
                 panelSimulacion.Width - 1,
                 panelSimulacion.Height - 1);
+
             // El mapa va debajo de los aviones
             if (mostrarMapa == true)
             {
                 DibujarMapaRiesgo(g);
             }
+
             // Tormentas, encima del mapa y debajo de los aviones
             DibujarTormentas(g);
 
@@ -736,6 +749,12 @@ namespace SimulatorForms
                 g.FillEllipse(relleno, cx - r, cy - r, r * 2, r * 2);
                 g.DrawEllipse(borde, cx - r, cy - r, r * 2, r * 2);
                 g.DrawString("Tormenta", estilo.GetFuenteNormal(), Brushes.DimGray, cx - 28, cy - 8);
+                
+                // Flecha del viento, sale del centro y apunta hacia donde se mueve la tormenta
+                Pen flecha = new Pen(Color.DimGray, 3);
+                flecha.EndCap = System.Drawing.Drawing2D.LineCap.ArrowAnchor;
+                float largo = r / 3;   // largo proporcional por cada unidad de viento
+                g.DrawLine(flecha, cx, cy, cx + (float)tormenta.GetVientoX() * largo, cy + (float)tormenta.GetVientoY() * largo);
             }
         }
 
@@ -843,8 +862,118 @@ namespace SimulatorForms
             }
             MessageBox.Show(informe, "Informe de cambios de velocidad");
         }
-                   
-       
+
+        private void buttonRadar_Click(object sender, EventArgs e)
+        {
+            if (modoRadar == false)
+            {
+                modoRadar = true;
+                buttonRadar.Text = "Vista Normal";
+                timerRadar.Start();
+            }
+            else
+            {
+                modoRadar = false;
+                buttonRadar.Text = "Modo radar";
+                timerRadar.Stop();
+            }
+            // En el radar los aviones son puntos, así que escondemos los dibujos de los aviones
+            for (int i = 0; i < aviones.Count; i++)
+            {
+                aviones[i].Visible = (modoRadar == false);
+            }
+            panelSimulacion.Invalidate();
+        }
+
+        //Cada tick se mueve 5 grados
+        private void timerRadar_Tick(object sender, EventArgs e)
+        {
+            anguloRadar = anguloRadar + 5;
+            if (anguloRadar >= 360)
+            {
+                anguloRadar = 0;
+            }
+            panelSimulacion.Invalidate();
+        }
+        private void DibujarRadar(Graphics g)
+        {
+            int cx = panelSimulacion.Width / 2;
+            int cy = panelSimulacion.Height / 2;
+            // El radio más grande es la mitad del lado más corto del panel
+            float radioMax = cx;
+            if (cy < cx)
+            {
+                radioMax = cy;
+            }   
+
+            g.FillRectangle(new SolidBrush(Color.FromArgb(5, 30, 15)), 0, 0, panelSimulacion.Width, panelSimulacion.Height);
+
+            if (mostrarMapa == true)
+            {
+                DibujarMapaRiesgo(g);
+            }
+
+            // 4 círculos de distancia y la cruz del centro
+            Pen verde = new Pen(Color.FromArgb(0, 140, 60), 1);
+            for (int k = 1; k <= 4; k++)
+            {
+                float r = radioMax * k / 4;
+                g.DrawEllipse(verde, cx - r, cy - r, 2 * r, 2 * r);
+            }
+
+            g.DrawLine(verde, cx, 0, cx, panelSimulacion.Height);
+            g.DrawLine(verde, 0, cy, panelSimulacion.Width, cy);
+
+            // Las tormentas también se ven en el radar
+            DibujarTormentas(g);
+
+            // Solo decoración: barrido: un abanico que gira, suave detrás y con el borde de delante más brillante
+            float izquierda = cx - radioMax;
+            float arriba = cy - radioMax;
+            float lado = 2 * radioMax;
+            g.FillPie(new SolidBrush(Color.FromArgb(60, 120, 200, 255)), izquierda, arriba, lado, lado, anguloRadar - 40, 40);
+            g.FillPie(new SolidBrush(Color.FromArgb(220, 120, 200, 255)), izquierda, arriba, lado, lado, anguloRadar - 2, 2);
+
+            // Aviones: un punto blanco con su identificador (rojo si está en conflicto)
+            for (int i = 0; i < lista.GetNumber(); i++)
+            {
+                FlightPlan plan = lista.GetFlightPlan(i);
+                float x = (float)plan.GetCurrentPosition().GetX();
+                float y = (float)plan.GetCurrentPosition().GetY();
+
+                Brush pincel = Brushes.White;
+                if (lista.EnConflicto(i, distanciaSeguridad) == true)
+                {
+                    pincel = Brushes.Red;
+                }
+                g.FillEllipse(pincel, x - 4, y - 4, 8, 8);
+                
+                // Vector predicción dónde estará dentro de 5 minutos si sigue igual
+                float xFuturo = x + (float)(plan.GetVelocidadX() * 5);
+                float yFuturo = y + (float)(plan.GetVelocidadY() * 5);
+                g.DrawLine(new Pen(pincel, 1), x, y, xFuturo, yFuturo);
+
+                // Ficha de datos, como en los radares reales: identificador y velocidad
+                string ficha = plan.GetId() + "\n" + plan.GetVelocidad().ToString("F0") + " kt";
+                g.DrawString(ficha, estilo.GetFuenteNormal(), pincel, x + 8, y - 18);
+
+                // Une con una línea roja discontinua cada pareja de aviones que va a tener un conflicto
+                Pen rojo = new Pen(Color.Red, 2);
+                rojo.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
+                for (int k = 0; k < lista.GetNumber(); k++)
+                {
+                    for (int j = k + 1; j < lista.GetNumber(); j++)
+                    {
+                        FlightPlan a = lista.GetFlightPlan(k);
+                        FlightPlan b = lista.GetFlightPlan(j);
+                        if (a.HabraConflicto(b, distanciaSeguridad) == true)
+                        {
+                            g.DrawLine(rojo, (float)a.GetCurrentPosition().GetX(), (float)a.GetCurrentPosition().GetY(),
+                                             (float)b.GetCurrentPosition().GetX(), (float)b.GetCurrentPosition().GetY());
+                        }
+                    }
+                }
+            }
+        }
     }
-    
 }
