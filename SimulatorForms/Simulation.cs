@@ -939,14 +939,16 @@ namespace SimulatorForms
         // y cada punto de la STAR como un punto morado con su nombre. Recibe el Graphics del panel
         private void DibujarAeropuerto(Graphics g)
         {
-            Pen lapizStar = new Pen(Color.MediumPurple, 2);
+            // Rutas de llegada (STAR) suaves, de fondo, para que no tapen a los aviones
+            Pen lapizStar = new Pen(Color.FromArgb(110, 147, 112, 219), 1);   // morado semitransparente y fino
             lapizStar.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
             lapizStar.EndCap = System.Drawing.Drawing2D.LineCap.ArrowAnchor;
-            SolidBrush pincelPunto = new SolidBrush(Color.MediumPurple);
+            SolidBrush pincelPunto = new SolidBrush(Color.FromArgb(140, 147, 112, 219));
+            Font letraPequena = new Font("Segoe UI", 7);
             float xCabecera = (float)aeropuerto.GetCabecera().GetX();
             float yCabecera = (float)aeropuerto.GetCabecera().GetY();
 
-            // Cada punto: una línea a rayas hasta el punto siguiente (o hasta la pista), el punto y su nombre
+            // Cada punto: línea fina hasta el siguiente, un punto pequeño y su nombre en letra pequeña
             for (int i = 0; i < aeropuerto.GetNumPuntos(); i++)
             {
                 float x = (float)aeropuerto.GetPosicionPunto(i).GetX();
@@ -955,8 +957,8 @@ namespace SimulatorForms
                 float ySiguiente = (float)aeropuerto.GetPosicionSiguiente(i).GetY();
 
                 g.DrawLine(lapizStar, x, y, xSiguiente, ySiguiente);
-                g.FillEllipse(pincelPunto, x - 5, y - 5, 10, 10);
-                g.DrawString(aeropuerto.GetNombrePunto(i), estilo.GetFuenteNormal(), pincelPunto, x + 8, y - 12);
+                g.FillEllipse(pincelPunto, x - 3, y - 3, 6, 6);
+                g.DrawString(aeropuerto.GetNombrePunto(i), letraPequena, pincelPunto, x + 5, y - 13);
             }
 
             // Nombre de cada STAR debajo del punto donde empieza
@@ -1163,6 +1165,11 @@ namespace SimulatorForms
                     }
                 }
             }
+        }
+
+        private void Simulation_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

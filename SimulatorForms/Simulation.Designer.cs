@@ -67,6 +67,8 @@ namespace SimulatorForms
             this.buttonRadar = new System.Windows.Forms.Button();
             this.buttonSecuencia = new System.Windows.Forms.Button();
             this.timerRadar = new System.Windows.Forms.Timer(this.components);
+            this.toolTipAyuda = new System.Windows.Forms.ToolTip(this.components);
+            ((System.ComponentModel.ISupportInitialize)(this.panelSimulacion)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewVelocidades)).BeginInit();
             this.SuspendLayout();
             // 
@@ -76,8 +78,9 @@ namespace SimulatorForms
             this.panelSimulacion.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panelSimulacion.Location = new System.Drawing.Point(20, 12);
             this.panelSimulacion.Name = "panelSimulacion";
-            this.panelSimulacion.Size = new System.Drawing.Size(688, 567);
+            this.panelSimulacion.Size = new System.Drawing.Size(688, 581);
             this.panelSimulacion.TabIndex = 0;
+            this.panelSimulacion.TabStop = false;
             this.panelSimulacion.Paint += new System.Windows.Forms.PaintEventHandler(this.panelSimulacion_Paint);
             this.panelSimulacion.MouseClick += new System.Windows.Forms.MouseEventHandler(this.panelSimulacion_MouseClick);
             // 
@@ -118,7 +121,7 @@ namespace SimulatorForms
             // 
             // buttonVerDatos
             // 
-            this.buttonVerDatos.Location = new System.Drawing.Point(877, 365);
+            this.buttonVerDatos.Location = new System.Drawing.Point(897, 356);
             this.buttonVerDatos.Name = "buttonVerDatos";
             this.buttonVerDatos.Size = new System.Drawing.Size(130, 48);
             this.buttonVerDatos.TabIndex = 4;
@@ -128,7 +131,7 @@ namespace SimulatorForms
             // 
             // Conflicte
             // 
-            this.Conflicte.Location = new System.Drawing.Point(1017, 365);
+            this.Conflicte.Location = new System.Drawing.Point(1037, 356);
             this.Conflicte.Name = "Conflicte";
             this.Conflicte.Size = new System.Drawing.Size(130, 48);
             this.Conflicte.TabIndex = 5;
@@ -148,7 +151,7 @@ namespace SimulatorForms
             // 
             // labelEstado
             // 
-            this.labelEstado.Location = new System.Drawing.Point(730, 464);
+            this.labelEstado.Location = new System.Drawing.Point(750, 455);
             this.labelEstado.Name = "labelEstado";
             this.labelEstado.Size = new System.Drawing.Size(410, 80);
             this.labelEstado.TabIndex = 7;
@@ -159,7 +162,7 @@ namespace SimulatorForms
             this.label1.AutoSize = true;
             this.label1.Location = new System.Drawing.Point(730, 136);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(137, 16);
+            this.label1.Size = new System.Drawing.Size(300, 16);
             this.label1.TabIndex = 8;
             this.label1.Text = "Vuelos, velocidades y niveles (clic para cambiar)";
             // 
@@ -178,7 +181,7 @@ namespace SimulatorForms
             this.dataGridViewVelocidades.RowHeadersVisible = false;
             this.dataGridViewVelocidades.RowHeadersWidth = 51;
             this.dataGridViewVelocidades.RowTemplate.Height = 24;
-            this.dataGridViewVelocidades.Size = new System.Drawing.Size(446, 190);
+            this.dataGridViewVelocidades.Size = new System.Drawing.Size(446, 180);
             this.dataGridViewVelocidades.TabIndex = 9;
             this.dataGridViewVelocidades.CellEndEdit += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridViewVelocidades_CellEndEdit);
             // 
@@ -202,7 +205,7 @@ namespace SimulatorForms
             // 
             // buttonVelocidadesOriginales
             // 
-            this.buttonVelocidadesOriginales.Location = new System.Drawing.Point(737, 365);
+            this.buttonVelocidadesOriginales.Location = new System.Drawing.Point(757, 356);
             this.buttonVelocidadesOriginales.Name = "buttonVelocidadesOriginales";
             this.buttonVelocidadesOriginales.Size = new System.Drawing.Size(130, 48);
             this.buttonVelocidadesOriginales.TabIndex = 10;
@@ -212,7 +215,7 @@ namespace SimulatorForms
             // 
             // labelDistancia
             // 
-            this.labelDistancia.Location = new System.Drawing.Point(730, 432);
+            this.labelDistancia.Location = new System.Drawing.Point(750, 423);
             this.labelDistancia.Name = "labelDistancia";
             this.labelDistancia.Size = new System.Drawing.Size(410, 24);
             this.labelDistancia.TabIndex = 11;
@@ -241,7 +244,7 @@ namespace SimulatorForms
             // 
             // buttonCajaNegra
             // 
-            this.buttonCajaNegra.Location = new System.Drawing.Point(20, 588);
+            this.buttonCajaNegra.Location = new System.Drawing.Point(20, 599);
             this.buttonCajaNegra.Name = "buttonCajaNegra";
             this.buttonCajaNegra.Size = new System.Drawing.Size(234, 48);
             this.buttonCajaNegra.TabIndex = 15;
@@ -251,7 +254,7 @@ namespace SimulatorForms
             // 
             // labelHora
             // 
-            this.labelHora.Location = new System.Drawing.Point(730, 556);
+            this.labelHora.Location = new System.Drawing.Point(750, 547);
             this.labelHora.Name = "labelHora";
             this.labelHora.Size = new System.Drawing.Size(207, 30);
             this.labelHora.TabIndex = 20;
@@ -259,7 +262,7 @@ namespace SimulatorForms
             // 
             // buttonMapa
             // 
-            this.buttonMapa.Location = new System.Drawing.Point(264, 588);
+            this.buttonMapa.Location = new System.Drawing.Point(264, 599);
             this.buttonMapa.Name = "buttonMapa";
             this.buttonMapa.Size = new System.Drawing.Size(180, 48);
             this.buttonMapa.TabIndex = 21;
@@ -270,7 +273,7 @@ namespace SimulatorForms
             // labelRadio
             // 
             this.labelRadio.AutoSize = true;
-            this.labelRadio.Location = new System.Drawing.Point(454, 588);
+            this.labelRadio.Location = new System.Drawing.Point(454, 599);
             this.labelRadio.Name = "labelRadio";
             this.labelRadio.Size = new System.Drawing.Size(91, 16);
             this.labelRadio.TabIndex = 22;
@@ -278,7 +281,7 @@ namespace SimulatorForms
             // 
             // textBoxRadio
             // 
-            this.textBoxRadio.Location = new System.Drawing.Point(454, 611);
+            this.textBoxRadio.Location = new System.Drawing.Point(454, 622);
             this.textBoxRadio.Name = "textBoxRadio";
             this.textBoxRadio.Size = new System.Drawing.Size(80, 22);
             this.textBoxRadio.TabIndex = 23;
@@ -287,15 +290,15 @@ namespace SimulatorForms
             // labelViento
             // 
             this.labelViento.AutoSize = true;
-            this.labelViento.Location = new System.Drawing.Point(545, 588);
+            this.labelViento.Location = new System.Drawing.Point(545, 599);
             this.labelViento.Name = "labelViento";
-            this.labelViento.Size = new System.Drawing.Size(150, 16);
+            this.labelViento.Size = new System.Drawing.Size(110, 16);
             this.labelViento.TabIndex = 24;
             this.labelViento.Text = "Viento x,y (-3 a 3) ";
             // 
             // textBoxVientoX
             // 
-            this.textBoxVientoX.Location = new System.Drawing.Point(545, 611);
+            this.textBoxVientoX.Location = new System.Drawing.Point(545, 622);
             this.textBoxVientoX.Name = "textBoxVientoX";
             this.textBoxVientoX.Size = new System.Drawing.Size(60, 22);
             this.textBoxVientoX.TabIndex = 25;
@@ -303,7 +306,7 @@ namespace SimulatorForms
             // 
             // textBoxVientoY
             // 
-            this.textBoxVientoY.Location = new System.Drawing.Point(615, 611);
+            this.textBoxVientoY.Location = new System.Drawing.Point(615, 622);
             this.textBoxVientoY.Name = "textBoxVientoY";
             this.textBoxVientoY.Size = new System.Drawing.Size(60, 22);
             this.textBoxVientoY.TabIndex = 26;
@@ -311,7 +314,7 @@ namespace SimulatorForms
             // 
             // buttonAnadirTormenta
             // 
-            this.buttonAnadirTormenta.Location = new System.Drawing.Point(737, 588);
+            this.buttonAnadirTormenta.Location = new System.Drawing.Point(757, 579);
             this.buttonAnadirTormenta.Name = "buttonAnadirTormenta";
             this.buttonAnadirTormenta.Size = new System.Drawing.Size(200, 48);
             this.buttonAnadirTormenta.TabIndex = 27;
@@ -321,7 +324,7 @@ namespace SimulatorForms
             // 
             // buttonQuitarTormentas
             // 
-            this.buttonQuitarTormentas.Location = new System.Drawing.Point(947, 588);
+            this.buttonQuitarTormentas.Location = new System.Drawing.Point(967, 579);
             this.buttonQuitarTormentas.Name = "buttonQuitarTormentas";
             this.buttonQuitarTormentas.Size = new System.Drawing.Size(200, 48);
             this.buttonQuitarTormentas.TabIndex = 28;
@@ -331,34 +334,24 @@ namespace SimulatorForms
             // 
             // labelTormenta
             // 
-            this.labelTormenta.Location = new System.Drawing.Point(20, 644);
+            this.labelTormenta.Location = new System.Drawing.Point(12, 665);
             this.labelTormenta.Name = "labelTormenta";
             this.labelTormenta.Size = new System.Drawing.Size(700, 28);
             this.labelTormenta.TabIndex = 29;
             // 
             // buttonInformeCambios
             // 
-            this.buttonInformeCambios.Location = new System.Drawing.Point(737, 642);
+            this.buttonInformeCambios.Location = new System.Drawing.Point(757, 633);
             this.buttonInformeCambios.Name = "buttonInformeCambios";
-            this.buttonInformeCambios.Size = new System.Drawing.Size(200, 34);
+            this.buttonInformeCambios.Size = new System.Drawing.Size(200, 51);
             this.buttonInformeCambios.TabIndex = 30;
             this.buttonInformeCambios.Text = "Informe de cambios";
             this.buttonInformeCambios.UseVisualStyleBackColor = true;
             this.buttonInformeCambios.Click += new System.EventHandler(this.buttonInformeCambios_Click);
             // 
-            // buttonSecuencia
-            // 
-            this.buttonSecuencia.Location = new System.Drawing.Point(947, 642);
-            this.buttonSecuencia.Name = "buttonSecuencia";
-            this.buttonSecuencia.Size = new System.Drawing.Size(200, 34);
-            this.buttonSecuencia.TabIndex = 32;
-            this.buttonSecuencia.Text = "Secuencia de aterrizaje";
-            this.buttonSecuencia.UseVisualStyleBackColor = true;
-            this.buttonSecuencia.Click += new System.EventHandler(this.buttonSecuencia_Click);
-            // 
             // buttonRadar
             // 
-            this.buttonRadar.Location = new System.Drawing.Point(947, 545);
+            this.buttonRadar.Location = new System.Drawing.Point(967, 536);
             this.buttonRadar.Name = "buttonRadar";
             this.buttonRadar.Size = new System.Drawing.Size(200, 38);
             this.buttonRadar.TabIndex = 31;
@@ -366,16 +359,44 @@ namespace SimulatorForms
             this.buttonRadar.UseVisualStyleBackColor = true;
             this.buttonRadar.Click += new System.EventHandler(this.buttonRadar_Click);
             // 
+            // buttonSecuencia
+            // 
+            this.buttonSecuencia.Location = new System.Drawing.Point(967, 633);
+            this.buttonSecuencia.Name = "buttonSecuencia";
+            this.buttonSecuencia.Size = new System.Drawing.Size(200, 51);
+            this.buttonSecuencia.TabIndex = 32;
+            this.buttonSecuencia.Text = "Secuencia de aterrizaje";
+            this.buttonSecuencia.UseVisualStyleBackColor = true;
+            this.buttonSecuencia.Click += new System.EventHandler(this.buttonSecuencia_Click);
+            // 
             // timerRadar
             // 
             this.timerRadar.Interval = 50;
             this.timerRadar.Tick += new System.EventHandler(this.timerRadar_Tick);
             // 
+            // toolTipAyuda
+            // 
+            this.toolTipAyuda.SetToolTip(this.buttonIniciar, "Mueve los aviones solos, un ciclo detrás de otro");
+            this.toolTipAyuda.SetToolTip(this.buttonDetener, "Para el movimiento automático");
+            this.toolTipAyuda.SetToolTip(this.buttonMover, "Avanza un solo ciclo");
+            this.toolTipAyuda.SetToolTip(this.buttonDeshacer, "Vuelve un ciclo atrás");
+            this.toolTipAyuda.SetToolTip(this.button1, "Vuelve a poner los aviones al principio");
+            this.toolTipAyuda.SetToolTip(this.buttonGuardar, "Guarda la simulación para seguir otro día desde el Menú");
+            this.toolTipAyuda.SetToolTip(this.Conflicte, "Comprueba si habrá conflicto y propone cambios de velocidad");
+            this.toolTipAyuda.SetToolTip(this.buttonVelocidadesOriginales, "Vuelve a las velocidades que tenían los vuelos al principio");
+            this.toolTipAyuda.SetToolTip(this.buttonVerDatos, "Datos de todos los vuelos y distancias entre ellos");
+            this.toolTipAyuda.SetToolTip(this.buttonCajaNegra, "Guarda la grabación para verla después en el Menú");
+            this.toolTipAyuda.SetToolTip(this.buttonMapa, "Enseña las zonas donde los aviones han pasado demasiado cerca");
+            this.toolTipAyuda.SetToolTip(this.buttonAnadirTormenta, "Escribe el radio y el viento, pulsa aquí y haz clic en el panel");
+            this.toolTipAyuda.SetToolTip(this.buttonQuitarTormentas, "Borra todas las tormentas");
+            this.toolTipAyuda.SetToolTip(this.buttonInformeCambios, "Crea el fichero con los cambios de velocidad para avisar a las compañías");
+            this.toolTipAyuda.SetToolTip(this.buttonRadar, "Cambia entre la vista normal y la pantalla de radar");
+            this.toolTipAyuda.SetToolTip(this.buttonSecuencia, "Orden y hora de aterrizaje de los vuelos que van al aeropuerto");
+            // 
             // Simulation
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
-            this.ClientSize = new System.Drawing.Size(1197, 680);
+            this.ClientSize = new System.Drawing.Size(1197, 699);
             this.Controls.Add(this.buttonRadar);
             this.Controls.Add(this.buttonSecuencia);
             this.Controls.Add(this.buttonInformeCambios);
@@ -406,6 +427,8 @@ namespace SimulatorForms
             this.Controls.Add(this.panelSimulacion);
             this.Name = "Simulation";
             this.Text = "Simulación";
+            this.Load += new System.EventHandler(this.Simulation_Load);
+            ((System.ComponentModel.ISupportInitialize)(this.panelSimulacion)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewVelocidades)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -417,6 +440,7 @@ namespace SimulatorForms
         private System.Windows.Forms.PictureBox panelSimulacion;
         private System.Windows.Forms.Label labelHora;
         private System.Windows.Forms.Button buttonMover;
+        private System.Windows.Forms.ToolTip toolTipAyuda;
         private System.Windows.Forms.Button buttonIniciar;
         private System.Windows.Forms.Button buttonDetener;
         private System.Windows.Forms.Timer timerSimulacion;

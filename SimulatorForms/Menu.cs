@@ -23,6 +23,18 @@ namespace SimulatorForms
 
         Estilo estilo = new Estilo();
         Label labelVuelos = new Label();   // "Vuelos cargados: N", abajo del todo
+        // Títulos de los pasos (se ponen en verde con ✓ cuando ya están hechos)
+        Label labelPaso1 = new Label();
+        Label labelPaso2 = new Label();
+        Label labelPaso3 = new Label();
+        Label labelExtras = new Label();
+
+        // Medidas de las tarjetas
+        int margen = 40;
+        int anchoTarjeta = 310;
+        int altoTarjeta = 76;
+        int hueco = 20;        // espacio entre las dos columnas
+        int separacion = 12;   // espacio entre filas
 
         public Menu()
         {
@@ -30,64 +42,100 @@ namespace SimulatorForms
             CrearInterfaz();
         }
 
-        // Crea la cabecera y los 6 botones grandes con icono (antes era una barra de menús gris)
+        // Crea la cabecera y el menú ordenado por pasos: 1 vuelos, 2 distancia y ciclo, 3 simulación y, abajo, los extras
         private void CrearInterfaz()
         {
             estilo.PonerVentana(this, "Menú");
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
 
-            int margen = 40;
-            int ancho = 310;
-            int alto = 88;
-            int hueco = 20;        // espacio entre las dos columnas
-            int separacion = 16;   // espacio entre filas
-            int arriba = estilo.GetAltoCabecera() + 28;
+            int y = estilo.GetAltoCabecera() + 20;   // altura por donde vamos colocando las cosas
 
-            // Cada tarjeta se construye con controles normales de Windows Forms.
-            Panel[] tarjetas = new Panel[9];
-            tarjetas[0] = CrearTarjeta("Planes de vuelo", "Escribe los datos de los vuelos", "planes", false, 0);
-            tarjetas[1] = CrearTarjeta("Cargar desde fichero", "Abre un fichero con vuelos", "carpeta", false, 1);
-            tarjetas[2] = CrearTarjeta("Vuelos de prueba", "Carga los 8 vuelos de ejemplo", "prueba", false, 2);
-            tarjetas[3] = CrearTarjeta("Continuar guardada", "Sigue donde lo dejaste", "historial", false, 3);
-            tarjetas[4] = CrearTarjeta("Distancia y ciclo", "Ajusta la seguridad y el tiempo", "parametros", false, 4);
-            tarjetas[5] = CrearTarjeta("Simulación", "Lanza la simulación", "simulacion", true, 5);
-            tarjetas[6] = CrearTarjeta("Ver caja negra", "Repite una simulación grabada", "play", false, 6);
-            tarjetas[7] = CrearTarjeta("Compañías", "Teléfono y email de cada compañía", "planes", false, 7);
-            tarjetas[8] = CrearTarjeta("Estadísticas", "Conflictos y CO₂ por compañía", "datos", false, 8);
+            // Paso 1: elegir los vuelos
+            y = PonerTituloPaso(labelPaso1, "1 · Elige los vuelos", "Escríbelos, ábrelos de un fichero o usa los de prueba", margen, y, 2 * anchoTarjeta + hueco);
+            Panel[] paso1 = new Panel[4];
+            paso1[0] = CrearTarjeta("Planes de vuelo", "Escribe los datos de los vuelos", "planes", false, 0);
+            paso1[1] = CrearTarjeta("Cargar desde fichero", "Abre un fichero con vuelos", "carpeta", false, 1);
+            paso1[2] = CrearTarjeta("Vuelos de prueba", "Carga los 8 vuelos de ejemplo", "prueba", false, 2);
+            paso1[3] = CrearTarjeta("Continuar guardada", "Sigue donde lo dejaste", "historial", false, 3);
+            y = ColocarTarjetas(paso1, margen, y) + 18;
 
-            // Se colocan de dos en dos.
-            int i = 0;
-            while (i < tarjetas.Length)
-            {
-                int columna = i % 2;
-                int fila = i / 2;
-                tarjetas[i].Size = new Size(ancho, alto);
-                tarjetas[i].Location = new Point(margen + columna * (ancho + hueco), arriba + fila * (alto + separacion));
-                this.Controls.Add(tarjetas[i]);
-                i++;
-            }
+            // Pasos 2 y 3, uno al lado del otro
+            PonerTituloPaso(labelPaso2, "2 · Ajusta la seguridad", "Si no lo cambias: 15 de distancia y 2 minutos", margen, y, anchoTarjeta);
+            y = PonerTituloPaso(labelPaso3, "3 · Simula", "Conflictos, velocidades, combustible y CO₂", margen + anchoTarjeta + hueco, y, anchoTarjeta); 
+            Panel[] pasos23 = new Panel[2];
+            pasos23[0] = CrearTarjeta("Distancia y ciclo", "Ajusta la seguridad y el tiempo", "parametros", false, 4);
+            pasos23[1] = CrearTarjeta("Simulación", "Radar, tormentas y mapa de riesgos", "simulacion", true, 5);
+            y = ColocarTarjetas(pasos23, margen, y) + 18;
+
+            // Extras
+            y = PonerTituloPaso(labelExtras, "Extras · Analiza", "Revisa lo que ha pasado y los datos de las compañías", margen, y, 2 * anchoTarjeta + hueco);
+            Panel[] extras = new Panel[3];
+            extras[0] = CrearTarjeta("Ver caja negra", "Repite una simulación grabada", "play", false, 6);
+            extras[1] = CrearTarjeta("Compañías", "Teléfono y email de cada compañía", "planes", false, 7);
+            extras[2] = CrearTarjeta("Estadísticas", "Conflictos y CO₂ por compañía", "datos", false, 8);
+            y = ColocarTarjetas(extras, margen, y);
 
             // Texto de abajo con los vuelos que hay cargados
             estilo.PonerEtiqueta(labelVuelos);
             labelVuelos.ForeColor = Color.FromArgb(100, 110, 125);
             labelVuelos.AutoSize = false;
-            labelVuelos.TextAlign = ContentAlignment.MiddleLeft;
-            int filas = (tarjetas.Length + 1) / 2;   // tarjetas de dos en dos
-            labelVuelos.Location = new Point(margen, arriba + filas * alto + (filas - 1) * separacion + 16);
-            labelVuelos.Size = new Size(2 * ancho + hueco, 24);
+            labelVuelos.TextAlign = ContentAlignment.MiddleCenter;
+            labelVuelos.Location = new Point(margen, y + 14);
+            labelVuelos.Size = new Size(2 * anchoTarjeta + hueco, 24);
             this.Controls.Add(labelVuelos);
 
-            this.ClientSize = new Size(2 * margen + 2 * ancho + hueco, labelVuelos.Bottom + 24);
+            this.ClientSize = new Size(2 * margen + 2 * anchoTarjeta + hueco, labelVuelos.Bottom + 20);
             estilo.PonerCabecera(this, "Deconflicting Tool", "Centro de control de vuelos", false);
             ActualizarContador();
+        }
+
+        // Pone el título de un paso en negrita y una frase de ayuda debajo, centrados en el ancho que recibe
+        // Devuelve la altura donde acaba, para colocar lo siguiente debajo
+        private int PonerTituloPaso(Label titulo, string texto, string ayuda, int x, int y, int ancho)
+        {
+            titulo.Text = texto;
+            titulo.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+            titulo.ForeColor = Color.FromArgb(11, 31, 58);
+            titulo.TextAlign = ContentAlignment.MiddleCenter;
+            titulo.Location = new Point(x, y);
+            titulo.Size = new Size(ancho, 24);
+            this.Controls.Add(titulo);
+
+            Label textoAyuda = new Label();
+            textoAyuda.Text = ayuda;
+            textoAyuda.Font = new Font("Segoe UI", 9);
+            textoAyuda.ForeColor = Color.FromArgb(100, 110, 125);
+            textoAyuda.TextAlign = ContentAlignment.MiddleCenter;
+            textoAyuda.Location = new Point(x, y + 24);
+            textoAyuda.Size = new Size(ancho, 18);
+            this.Controls.Add(textoAyuda);
+
+            return y + 46;
+        }
+
+        // Coloca las tarjetas de dos en dos a partir de (x, y)
+        // Devuelve la altura donde acaba la última fila
+        private int ColocarTarjetas(Panel[] tarjetas, int x, int y)
+        {
+            for (int i = 0; i < tarjetas.Length; i++)
+            {
+                int columna = i % 2;
+                int fila = i / 2;
+                tarjetas[i].Size = new Size(anchoTarjeta, altoTarjeta);
+                int posX = x + columna * (anchoTarjeta + hueco);
+                tarjetas[i].Location = new Point(posX, y + fila * (altoTarjeta + separacion));
+                this.Controls.Add(tarjetas[i]);
+            }
+            int filas = (tarjetas.Length + 1) / 2;
+            return y + filas * altoTarjeta + (filas - 1) * separacion;
         }
 
         // Crea una tarjeta usando únicamente Panel, PictureBox y Label.
         private Panel CrearTarjeta(string titulo, string descripcion, string icono, bool principal, int accion)
         {
             Panel tarjeta = new Panel();
-            tarjeta.Size = new Size(310, 88);
+            tarjeta.Size = new Size(anchoTarjeta, altoTarjeta);
             tarjeta.BorderStyle = BorderStyle.FixedSingle;
             tarjeta.Cursor = Cursors.Hand;
 
@@ -109,14 +157,14 @@ namespace SimulatorForms
             tarjeta.BackColor = fondo;
 
             PictureBox imagen = new PictureBox();
-            imagen.Location = new Point(18, 18);
+            imagen.Location = new Point(18, (altoTarjeta - 52) / 2);
             imagen.Size = new Size(52, 52);
             imagen.BackColor = fondoIcono;
             imagen.SizeMode = PictureBoxSizeMode.CenterImage;
             imagen.Image = estilo.CrearIcono(icono, 28, colorIcono);
 
             Label etiquetaTitulo = new Label();
-            etiquetaTitulo.Location = new Point(84, 22);
+            etiquetaTitulo.Location = new Point(84, altoTarjeta / 2 - 22);
             etiquetaTitulo.Size = new Size(210, 24);
             etiquetaTitulo.Text = titulo;
             etiquetaTitulo.Font = new Font("Segoe UI", 11, FontStyle.Bold);
@@ -124,7 +172,7 @@ namespace SimulatorForms
             etiquetaTitulo.BackColor = Color.Transparent;
 
             Label etiquetaDescripcion = new Label();
-            etiquetaDescripcion.Location = new Point(84, 48);
+            etiquetaDescripcion.Location = new Point(84, altoTarjeta / 2 + 4);
             etiquetaDescripcion.Size = new Size(210, 22);
             etiquetaDescripcion.Text = descripcion;
             etiquetaDescripcion.Font = new Font("Segoe UI", 9);
@@ -184,10 +232,20 @@ namespace SimulatorForms
             }
         }
 
-        // Actualiza el texto de abajo con el número de vuelos cargados
+        // Actualiza el texto de abajo con el número de vuelos cargados y marca el paso 1 si ya hay vuelos
         private void ActualizarContador()
         {
             labelVuelos.Text = "Vuelos cargados: " + lista.GetNumber();
+            if (lista.GetNumber() > 0)
+            {
+                labelPaso1.Text = "1 · Elige los vuelos  ✓";
+                labelPaso1.ForeColor = Color.SeaGreen;
+            }
+            else
+            {
+                labelPaso1.Text = "1 · Elige los vuelos";
+                labelPaso1.ForeColor = Color.FromArgb(11, 31, 58);
+            }
         }
 
         private void planesDeVueloToolStripMenuItem_Click(object sender, EventArgs e)
@@ -229,6 +287,8 @@ namespace SimulatorForms
             {
                 distanciaSeguridad = f.GetDistancia();
                 tiempoCiclo = f.GetCiclo();
+                labelPaso2.Text = "2 · Ajusta la seguridad  ✓";
+                labelPaso2.ForeColor = Color.SeaGreen;
             }
         }
 
