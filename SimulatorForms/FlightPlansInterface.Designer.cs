@@ -56,11 +56,11 @@
             this.label12 = new System.Windows.Forms.Label();
             this.AcceptButtonFlightplans = new System.Windows.Forms.Button();
             this.button1 = new System.Windows.Forms.Button();
-            this.buttonOchoVuelos = new System.Windows.Forms.Button();
             this.labelCompania2 = new System.Windows.Forms.Label();
             this.labelCompania1 = new System.Windows.Forms.Label();
             this.FP1_compania = new System.Windows.Forms.TextBox();
             this.FP2_compania = new System.Windows.Forms.TextBox();
+            this.buttonOchoVuelos = new System.Windows.Forms.Button();
             this.SuspendLayout();
             // 
             // FlightPlan1Label
@@ -308,16 +308,6 @@
             this.button1.UseVisualStyleBackColor = true;
             this.button1.Click += new System.EventHandler(this.button1_Click);
             // 
-            // buttonOchoVuelos
-            // 
-            this.buttonOchoVuelos.Location = new System.Drawing.Point(306, 651);
-            this.buttonOchoVuelos.Name = "buttonOchoVuelos";
-            this.buttonOchoVuelos.Size = new System.Drawing.Size(112, 56);
-            this.buttonOchoVuelos.TabIndex = 29;
-            this.buttonOchoVuelos.Text = "8 vuelos";
-            this.buttonOchoVuelos.UseVisualStyleBackColor = true;
-            this.buttonOchoVuelos.Click += new System.EventHandler(this.button2_Click);
-            // 
             // labelCompania2
             // 
             this.labelCompania2.AutoSize = true;
@@ -349,6 +339,16 @@
             this.FP2_compania.Name = "FP2_compania";
             this.FP2_compania.Size = new System.Drawing.Size(242, 22);
             this.FP2_compania.TabIndex = 33;
+            // 
+            // buttonOchoVuelos
+            // 
+            this.buttonOchoVuelos.Location = new System.Drawing.Point(306, 651);
+            this.buttonOchoVuelos.Name = "buttonOchoVuelos";
+            this.buttonOchoVuelos.Size = new System.Drawing.Size(112, 56);
+            this.buttonOchoVuelos.TabIndex = 29;
+            this.buttonOchoVuelos.Text = "8 vuelos";
+            this.buttonOchoVuelos.UseVisualStyleBackColor = true;
+            this.buttonOchoVuelos.Click += new System.EventHandler(this.button2_Click);
             // 
             // FlightPlansInterface
             // 
@@ -426,10 +426,10 @@
         private System.Windows.Forms.Label label12;
         private System.Windows.Forms.Button AcceptButtonFlightplans;
         private System.Windows.Forms.Button button1;
-        private System.Windows.Forms.Button buttonOchoVuelos;
         private System.Windows.Forms.Label labelCompania2;
         private System.Windows.Forms.Label labelCompania1;
         private System.Windows.Forms.TextBox FP1_compania;
         private System.Windows.Forms.TextBox FP2_compania;
+        private System.Windows.Forms.Button buttonOchoVuelos;
     }
 }

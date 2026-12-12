@@ -413,6 +413,12 @@ namespace FlightLib
             conflictoDistancia = 0;
             conflictoTiempo = 0;
 
+            // Con tormentas la fórmula no sirve, porque frenan a los aviones: simulamos hacia delante
+            if (tormentas.Count > 0)
+            {
+                return BuscarConflictoSimulando(D);
+            }
+
             for (int i = 0; i < vuelos.Count; i++)
             {
                 for (int j = i + 1; j < vuelos.Count; j++)
@@ -539,6 +545,94 @@ namespace FlightLib
             return false;
         }
 
+        // Busca el primer conflicto simulando hacia delante con Mover, que ya frena a los aviones dentro de las tormentas.
+        // Avanza de minuto en minuto y al acabar lo deshace todo, así que los aviones y las tormentas se quedan como estaban.
+        // Recibe la distancia de seguridad. Devuelve true si habrá conflicto y guarda la pareja, la distancia y el tiempo
+        private bool BuscarConflictoSimulando(double D)
+        {
+            conflictoA = -1;
+            conflictoB = -1;
+            conflictoDistancia = 0;
+            conflictoTiempo = 0;
+
+            double cicloGuardado = tiempoUltimoCiclo;   // Deshacer lo usa para las tormentas: lo dejamos como estaba
+            int pasos = 0;
+            bool encontrado = false;
+            while (encontrado == false && TodosHanLlegado() == false && pasos < 2000)
+            {
+                Mover(1);
+                pasos++;
+                for (int i = 0; i < vuelos.Count && encontrado == false; i++)
+                {
+                    for (int j = i + 1; j < vuelos.Count && encontrado == false; j++)
+                    {
+                        // Dos aviones ya parados en su destino no cuentan como conflicto
+                        bool algunoVolando = vuelos[i].HasArrived() == false || vuelos[j].HasArrived() == false;
+                        if (algunoVolando == true && vuelos[i].Conflicto(vuelos[j], D) == true)
+                        {
+                            conflictoA = i;
+                            conflictoB = j;
+                            conflictoDistancia = vuelos[i].GetCurrentPosition().Distancia(vuelos[j].GetCurrentPosition());
+                            conflictoTiempo = pasos;   // minutos
+                            encontrado = true;
+                        }
+                    }
+                }
+            }
+
+            // Volvemos atrás todos los pasos simulados
+            for (int k = 0; k < pasos; k++)
+            {
+                Deshacer();
+            }
+            tiempoUltimoCiclo = cicloGuardado;
+            return encontrado;
+        }
+
+        // Con tormentas: mientras la simulación encuentre un conflicto, sube o baja 2.000 pies a uno de los dos aviones
+        // Recibe la distancia de seguridad. Devuelve 1 si queda algún conflicto sin arreglar y 0 si no
+        private int ResolverTormentasConNiveles(double D)
+        {
+            int intentos = 0;
+            while (BuscarConflictoSimulando(D) == true && intentos < vuelos.Count * 2)
+            {
+                if (SubirOBajar(conflictoB) == false)
+                {
+                    if (SubirOBajar(conflictoA) == false)
+                    {
+                        return 1;   // los dos están en emergencia o en el nivel máximo y mínimo
+                    }
+                }
+                intentos++;
+            }
+
+            if (BuscarConflictoSimulando(D) == true)
+            {
+                return 1;
+            }
+            return 0;
+        }
+
+        // Sube 2.000 pies el vuelo f o, si no se puede, lo baja. Si está en emergencia no se le toca
+        // Recibe la posición del vuelo. Devuelve true si le ha cambiado el nivel
+        private bool SubirOBajar(int f)
+        {
+            if (vuelos[f].GetEmergencia() == true)
+            {
+                return false;
+            }
+            int original = vuelos[f].GetNivel();
+            if (vuelos[f].SetNivel(original + 20) == true)
+            {
+                return true;
+            }
+            if (vuelos[f].SetNivel(original - 20) == true)
+            {
+                return true;
+            }
+            return false;
+        }
+
         // Propone velocidades nuevas para quitar todos los conflictos que se puedan.
         // Recibe la distancia de seguridad. Devuelve cuántos conflictos quedan sin resolver
         public int ResolverConflictos(double D)
@@ -576,6 +670,11 @@ namespace FlightLib
                         }
                     }
                 }
+            }
+            // Con tormentas, lo que no ve la fórmula se arregla subiendo o bajando aviones
+            if (tormentas.Count > 0)
+            {
+                return ResolverTormentasConNiveles(D);
             }
             return ContarConflictosFuturos(D);
         }
