@@ -32,7 +32,8 @@ namespace SimulatorForms
         int anguloRadar = 0;      // ángulo de la línea que gira, en grados
         Aeropuerto aeropuerto = new Aeropuerto();   // pista y rutas de llegada (STAR)
         bool hayAeropuerto = false;                 // true si se ha podido leer aeropuerto.txt
-
+        bool parpadeo = false;   // Cambia en cada tic para que los aviones en emergencia parpadeen
+        bool esperandoEmergencia = false;   // True después de pulsar «Emergencia», hasta el clic en un avión
         public Simulation(FlightPlanList lista, double distanciaSeguridad, double tiempoCiclo)
         {
             InitializeComponent();
@@ -74,6 +75,7 @@ namespace SimulatorForms
             estilo.PonerBotonConIcono(buttonMapa, "alerta", false);
             estilo.PonerBotonConIcono(buttonAnadirTormenta, "alerta", false);    // Persona 4
             estilo.PonerBotonConIcono(buttonQuitarTormentas, "restart", false);  // Persona 4
+            estilo.PonerBotonConIcono(buttonEmergencia, "alerta", false);       // Persona 4
             estilo.PonerEtiqueta(labelTormenta);
             labelTormenta.Font = new Font("Segoe UI", 10, FontStyle.Bold);
             labelTormenta.ForeColor = Color.DimGray;
@@ -149,13 +151,18 @@ namespace SimulatorForms
                 // Colores alternos de la clase Estilo
                 Color color = estilo.GetColorAvion(i);
 
-                // Trayectoria (línea a rayas)
+                // Trayectoria (línea a rayas). En emergencia: la ruta nueva, de donde está hasta la pista, en rojo
                 Position inicio = plan.GetInitialPosition();
                 Position final = plan.GetFinalPosition();
-                g.DrawLine(estilo.LapizTrayectoria(color),
+                Color colorRuta = color;
+                if (plan.GetEmergencia() == true)
+                {
+                    inicio = plan.GetCurrentPosition();
+                    colorRuta = Color.Red;
+                }
+                g.DrawLine(estilo.LapizTrayectoria(colorRuta),
                     (float)inicio.GetX(), (float)inicio.GetY(),
                     (float)final.GetX(), (float)final.GetY());
-
                 // Posición actual
                 float x = (float)plan.GetCurrentPosition().GetX();
                 float y = (float)plan.GetCurrentPosition().GetY();
@@ -166,12 +173,20 @@ namespace SimulatorForms
                 {
                     colorElipse = Color.Red;
                 }
+                // En emergencia la elipse se pone roja un tic sí y otro no
+                if (plan.GetEmergencia() == true && parpadeo == true)
+                {
+                    colorElipse = Color.Red;
+                }
                 g.FillEllipse(estilo.PincelSuave(colorElipse), x - radio, y - radio, radio * 2, radio * 2);
                 g.DrawEllipse(estilo.LapizElipse(colorElipse), x - radio, y - radio, radio * 2, radio * 2);
 
                 // Identificador y nivel de vuelo al lado del avión
                 g.DrawString(plan.GetId() + "\nFL" + plan.GetNivel(), estilo.GetFuenteNormal(), new SolidBrush(color), x + 12, y + 8);
-
+                if (plan.GetEmergencia() == true)
+                {
+                    g.DrawString("MAYDAY 7700", estilo.GetFuenteNormal(), Brushes.Red, x + 12, y - 12);
+                }
                 i++;
             }
         }
@@ -310,6 +325,14 @@ namespace SimulatorForms
             PictureBox avion = (PictureBox)sender;
             FlightPlan plan = lista.GetFlightPlan(aviones.IndexOf(avion));
 
+            // Si se ha pulsado «Emergencia», el clic declara o quita la emergencia en vez de enseñar los datos
+            if (esperandoEmergencia == true)
+            {
+                esperandoEmergencia = false;
+                CambiarEmergencia(aviones.IndexOf(avion));
+                ActualizarEstado();
+                return;
+            }
             string texto = "Identificador: " + plan.GetId() + "\nCompañía: " + plan.GetCompania() +
                 "\nVelocidad: " + plan.GetVelocidad().ToString("F2") +
                 "\nNivel de vuelo: FL" + plan.GetNivel() +
@@ -487,6 +510,16 @@ namespace SimulatorForms
         }
         private void timerSimulacion_Tick(object sender, EventArgs e)
         {
+            // En cada tic se enciende o se apaga el rojo de los aviones en emergencia
+            if (parpadeo == true)
+            {
+                parpadeo = false;
+            }
+            else
+            {
+                parpadeo = true;
+            }
+            PintarEmergencias();
             int ciclosAntes = lista.GetCiclos();   // Para saber si Mover ha movido algo
             lista.Mover(tiempoCiclo);
             GrabarFoto();
@@ -833,7 +866,7 @@ namespace SimulatorForms
         // Escribe en labelTormenta qué aviones están dentro de una tormenta (y van a mitad de velocidad)
         private void ActualizarAvisoTormentas()
         {
-            if (esperandoTormenta == true)
+            if (esperandoTormenta == true || esperandoEmergencia == true)
             {
                 return;   // no borramos el mensaje de «Haz clic en el panel...»
             }
@@ -1166,10 +1199,99 @@ namespace SimulatorForms
                 }
             }
         }
+        // Persona 4: pone el fondo del avión en rojo si está en emergencia y toca encendido; si no, transparente
+        private void PintarEmergencias()
+        {
+            for (int i = 0; i < aviones.Count; i++)
+            {
+                if (lista.GetFlightPlan(i).GetEmergencia() == true && parpadeo == true)
+                {
+                    aviones[i].BackColor = Color.Red;
+                }
+                else
+                {
+                    aviones[i].BackColor = Color.Transparent;
+                }
+            }
+        }
 
+        // Declara o quita la emergencia del vuelo i, preguntando antes.
+        // Al declararla, el vuelo va en línea recta a la pista; al quitarla, vuelve hacia su destino
+        private void CambiarEmergencia(int i)
+        {
+            FlightPlan plan = lista.GetFlightPlan(i);
+            if (plan.GetEmergencia() == false)
+            {
+                if (MessageBox.Show("¿Declarar emergencia del vuelo " + plan.GetId() + "?", "Emergencia", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                {
+                    plan.SetEmergencia(true);
+                    parpadeo = true;   // que se vea en rojo enseguida, aunque la simulación esté parada
+                    string texto = "MAYDAY – " + plan.GetId() + " – 7700\nEste vuelo tiene prioridad: al resolver conflictos no se le cambia la velocidad.";
+                    if (hayAeropuerto == false)
+                    {
+                        texto = texto + "\nNo se ha podido leer aeropuerto.txt: sigue hacia su destino.";
+                    }
+                    else if (plan.HasArrived() == false)
+                    {
+                        plan.DesviarA(aeropuerto.GetCabecera());
+                        GirarAvion(i);
+                        texto = texto + "\nSe desvía directo a la pista de " + aeropuerto.GetNombre() + ".";
+                    }
+                    MessageBox.Show(texto, "MAYDAY");
+
+                    // La ruta nueva hacia la pista puede cruzarse con otros vuelos: se vuelven a calcular los cambios
+                    // (el vuelo en emergencia no se toca: MejorarVuelo y CambiarNivel lo saltan)
+                    if (lista.BuscarConflictoFuturo(distanciaSeguridad) == true)
+                    {
+                        ProponerCambiosVelocidad();
+                    }
+                }
+            }
+            else
+            {
+                if (MessageBox.Show("¿Quitar la emergencia del vuelo " + plan.GetId() + "?", "Emergencia", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                {
+                    plan.SetEmergencia(false);
+                    if (plan.HasArrived() == false)   // si ya ha aterrizado, se queda en la pista
+                    {
+                        plan.VolverDestinoOriginal();
+                        GirarAvion(i);
+                        if (lista.BuscarConflictoFuturo(distanciaSeguridad) == true)
+                        {
+                            ProponerCambiosVelocidad();
+                        }
+                    }
+                }
+            }
+            PintarEmergencias();
+            panelSimulacion.Invalidate();
+        }
+
+        // Vuelve a dibujar la silueta del avión i girada hacia su destino actual (para cuando cambia de destino)
+        private void GirarAvion(int i)
+        {
+            FlightPlan plan = lista.GetFlightPlan(i);
+            Position actual = plan.GetCurrentPosition();
+            Position final = plan.GetFinalPosition();
+            float angulo = (float)(Math.Atan2(final.GetY() - actual.GetY(), final.GetX() - actual.GetX()) * 180 / Math.PI);
+
+            Bitmap dibujo = new Bitmap(tamanoAvion, tamanoAvion);
+            Graphics g = Graphics.FromImage(dibujo);
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            estilo.DibujarAvion(g, tamanoAvion / 2f, tamanoAvion / 2f, 0.12f, angulo, estilo.GetColorAvion(i));
+            g.Dispose();
+            aviones[i].Image = dibujo;
+        }
         private void Simulation_Load(object sender, EventArgs e)
         {
 
+        }
+
+        private void buttonEmergencia_Click(object sender, EventArgs e)
+        {
+            // Espera el clic en un avión para declararle o quitarle la 
+            esperandoEmergencia = true;
+            labelTormenta.Text = "Haz clic en el avión que declara (o deja) la emergencia";
         }
     }
 }

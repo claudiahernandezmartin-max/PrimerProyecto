@@ -492,6 +492,11 @@ namespace FlightLib
         // Busca con la derivada una velocidad para el vuelo f que le quite conflictos
         private bool MejorarVuelo(int f, double D, int hasta)
         {
+            // Un vuelo en emergencia tiene prioridad: no se le toca, se les cambia a los demás
+            if (vuelos[f].GetEmergencia() == true)
+            {
+                return false;
+            }
             double original = vuelos[f].GetVelocidad();
             int mejorConflictos = ConflictosDe(f, D, hasta);
             double mejorVelocidad = -1;   // -1 = todavía no hemos encontrado ninguna mejor
@@ -600,6 +605,11 @@ namespace FlightLib
         // Devuelve true si lo ha cambiado y false si lo ha dejado como estaba
         private bool CambiarNivel(int f, double D)
         {
+            // Un vuelo en emergencia tiene prioridad: no se le toca, se les cambia a los demás
+            if (vuelos[f].GetEmergencia() == true)
+            {
+                return false;
+            }
             int original = vuelos[f].GetNivel();
             int conflictosAntes = ConflictosDeVuelo(f, D);
 

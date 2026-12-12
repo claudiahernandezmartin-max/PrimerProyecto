@@ -68,6 +68,7 @@ namespace SimulatorForms
             this.buttonSecuencia = new System.Windows.Forms.Button();
             this.timerRadar = new System.Windows.Forms.Timer(this.components);
             this.toolTipAyuda = new System.Windows.Forms.ToolTip(this.components);
+            this.buttonEmergencia = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.panelSimulacion)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewVelocidades)).BeginInit();
             this.SuspendLayout();
@@ -91,6 +92,7 @@ namespace SimulatorForms
             this.buttonMover.Size = new System.Drawing.Size(130, 48);
             this.buttonMover.TabIndex = 1;
             this.buttonMover.Text = "Mover";
+            this.toolTipAyuda.SetToolTip(this.buttonMover, "Avanza un solo ciclo");
             this.buttonMover.UseVisualStyleBackColor = true;
             this.buttonMover.Click += new System.EventHandler(this.button1_Click);
             // 
@@ -101,6 +103,7 @@ namespace SimulatorForms
             this.buttonIniciar.Size = new System.Drawing.Size(143, 48);
             this.buttonIniciar.TabIndex = 2;
             this.buttonIniciar.Text = "Iniciar";
+            this.toolTipAyuda.SetToolTip(this.buttonIniciar, "Mueve los aviones solos, un ciclo detrás de otro");
             this.buttonIniciar.UseVisualStyleBackColor = true;
             this.buttonIniciar.Click += new System.EventHandler(this.buttonIniciar_Click);
             // 
@@ -112,6 +115,7 @@ namespace SimulatorForms
             this.buttonDetener.Size = new System.Drawing.Size(130, 48);
             this.buttonDetener.TabIndex = 3;
             this.buttonDetener.Text = "Detener";
+            this.toolTipAyuda.SetToolTip(this.buttonDetener, "Para el movimiento automático");
             this.buttonDetener.UseVisualStyleBackColor = true;
             this.buttonDetener.Click += new System.EventHandler(this.buttonDetener_Click);
             // 
@@ -126,6 +130,7 @@ namespace SimulatorForms
             this.buttonVerDatos.Size = new System.Drawing.Size(130, 48);
             this.buttonVerDatos.TabIndex = 4;
             this.buttonVerDatos.Text = "Ver datos";
+            this.toolTipAyuda.SetToolTip(this.buttonVerDatos, "Datos de todos los vuelos y distancias entre ellos");
             this.buttonVerDatos.UseVisualStyleBackColor = true;
             this.buttonVerDatos.Click += new System.EventHandler(this.buttonVerDatos_Click_1);
             // 
@@ -136,6 +141,7 @@ namespace SimulatorForms
             this.Conflicte.Size = new System.Drawing.Size(130, 48);
             this.Conflicte.TabIndex = 5;
             this.Conflicte.Text = "Conflicto";
+            this.toolTipAyuda.SetToolTip(this.Conflicte, "Comprueba si habrá conflicto y propone cambios de velocidad");
             this.Conflicte.UseVisualStyleBackColor = true;
             this.Conflicte.Click += new System.EventHandler(this.Conflicte_Click);
             // 
@@ -146,6 +152,7 @@ namespace SimulatorForms
             this.button1.Size = new System.Drawing.Size(130, 48);
             this.button1.TabIndex = 6;
             this.button1.Text = "Restart";
+            this.toolTipAyuda.SetToolTip(this.button1, "Vuelve a poner los aviones al principio");
             this.button1.UseVisualStyleBackColor = true;
             this.button1.Click += new System.EventHandler(this.Restart_Click);
             // 
@@ -153,7 +160,7 @@ namespace SimulatorForms
             // 
             this.labelEstado.Location = new System.Drawing.Point(750, 455);
             this.labelEstado.Name = "labelEstado";
-            this.labelEstado.Size = new System.Drawing.Size(410, 80);
+            this.labelEstado.Size = new System.Drawing.Size(410, 48);
             this.labelEstado.TabIndex = 7;
             this.labelEstado.Text = "Estado";
             // 
@@ -210,6 +217,7 @@ namespace SimulatorForms
             this.buttonVelocidadesOriginales.Size = new System.Drawing.Size(130, 48);
             this.buttonVelocidadesOriginales.TabIndex = 10;
             this.buttonVelocidadesOriginales.Text = "Originales";
+            this.toolTipAyuda.SetToolTip(this.buttonVelocidadesOriginales, "Vuelve a las velocidades que tenían los vuelos al principio");
             this.buttonVelocidadesOriginales.UseVisualStyleBackColor = true;
             this.buttonVelocidadesOriginales.Click += new System.EventHandler(this.buttonVelocidadesOriginales_Click);
             // 
@@ -229,6 +237,7 @@ namespace SimulatorForms
             this.buttonGuardar.Size = new System.Drawing.Size(130, 48);
             this.buttonGuardar.TabIndex = 13;
             this.buttonGuardar.Text = "Guardar";
+            this.toolTipAyuda.SetToolTip(this.buttonGuardar, "Guarda la simulación para seguir otro día desde el Menú");
             this.buttonGuardar.UseVisualStyleBackColor = true;
             this.buttonGuardar.Click += new System.EventHandler(this.buttonGuardar_Click);
             // 
@@ -239,6 +248,7 @@ namespace SimulatorForms
             this.buttonDeshacer.Size = new System.Drawing.Size(143, 48);
             this.buttonDeshacer.TabIndex = 14;
             this.buttonDeshacer.Text = "Deshacer Paso";
+            this.toolTipAyuda.SetToolTip(this.buttonDeshacer, "Vuelve un ciclo atrás");
             this.buttonDeshacer.UseVisualStyleBackColor = true;
             this.buttonDeshacer.Click += new System.EventHandler(this.buttonDeshacer_Click);
             // 
@@ -249,12 +259,13 @@ namespace SimulatorForms
             this.buttonCajaNegra.Size = new System.Drawing.Size(234, 48);
             this.buttonCajaNegra.TabIndex = 15;
             this.buttonCajaNegra.Text = "Guardar caja negra";
+            this.toolTipAyuda.SetToolTip(this.buttonCajaNegra, "Guarda la grabación para verla después en el Menú");
             this.buttonCajaNegra.UseVisualStyleBackColor = true;
             this.buttonCajaNegra.Click += new System.EventHandler(this.buttonCajaNegra_Click);
             // 
             // labelHora
             // 
-            this.labelHora.Location = new System.Drawing.Point(750, 547);
+            this.labelHora.Location = new System.Drawing.Point(750, 505);
             this.labelHora.Name = "labelHora";
             this.labelHora.Size = new System.Drawing.Size(207, 30);
             this.labelHora.TabIndex = 20;
@@ -267,6 +278,7 @@ namespace SimulatorForms
             this.buttonMapa.Size = new System.Drawing.Size(180, 48);
             this.buttonMapa.TabIndex = 21;
             this.buttonMapa.Text = "Mapa de riesgos";
+            this.toolTipAyuda.SetToolTip(this.buttonMapa, "Enseña las zonas donde los aviones han pasado demasiado cerca");
             this.buttonMapa.UseVisualStyleBackColor = true;
             this.buttonMapa.Click += new System.EventHandler(this.buttonMapa_Click);
             // 
@@ -319,6 +331,7 @@ namespace SimulatorForms
             this.buttonAnadirTormenta.Size = new System.Drawing.Size(200, 48);
             this.buttonAnadirTormenta.TabIndex = 27;
             this.buttonAnadirTormenta.Text = "Añadir tormenta";
+            this.toolTipAyuda.SetToolTip(this.buttonAnadirTormenta, "Escribe el radio y el viento, pulsa aquí y haz clic en el panel");
             this.buttonAnadirTormenta.UseVisualStyleBackColor = true;
             this.buttonAnadirTormenta.Click += new System.EventHandler(this.buttonAnadirTormenta_Click);
             // 
@@ -329,6 +342,7 @@ namespace SimulatorForms
             this.buttonQuitarTormentas.Size = new System.Drawing.Size(200, 48);
             this.buttonQuitarTormentas.TabIndex = 28;
             this.buttonQuitarTormentas.Text = "Quitar tormentas";
+            this.toolTipAyuda.SetToolTip(this.buttonQuitarTormentas, "Borra todas las tormentas");
             this.buttonQuitarTormentas.UseVisualStyleBackColor = true;
             this.buttonQuitarTormentas.Click += new System.EventHandler(this.buttonQuitarTormentas_Click);
             // 
@@ -346,6 +360,7 @@ namespace SimulatorForms
             this.buttonInformeCambios.Size = new System.Drawing.Size(200, 51);
             this.buttonInformeCambios.TabIndex = 30;
             this.buttonInformeCambios.Text = "Informe de cambios";
+            this.toolTipAyuda.SetToolTip(this.buttonInformeCambios, "Crea el fichero con los cambios de velocidad para avisar a las compañías");
             this.buttonInformeCambios.UseVisualStyleBackColor = true;
             this.buttonInformeCambios.Click += new System.EventHandler(this.buttonInformeCambios_Click);
             // 
@@ -356,6 +371,7 @@ namespace SimulatorForms
             this.buttonRadar.Size = new System.Drawing.Size(200, 38);
             this.buttonRadar.TabIndex = 31;
             this.buttonRadar.Text = "Modo Radar";
+            this.toolTipAyuda.SetToolTip(this.buttonRadar, "Cambia entre la vista normal y la pantalla de radar");
             this.buttonRadar.UseVisualStyleBackColor = true;
             this.buttonRadar.Click += new System.EventHandler(this.buttonRadar_Click);
             // 
@@ -366,6 +382,7 @@ namespace SimulatorForms
             this.buttonSecuencia.Size = new System.Drawing.Size(200, 51);
             this.buttonSecuencia.TabIndex = 32;
             this.buttonSecuencia.Text = "Secuencia de aterrizaje";
+            this.toolTipAyuda.SetToolTip(this.buttonSecuencia, "Orden y hora de aterrizaje de los vuelos que van al aeropuerto");
             this.buttonSecuencia.UseVisualStyleBackColor = true;
             this.buttonSecuencia.Click += new System.EventHandler(this.buttonSecuencia_Click);
             // 
@@ -374,29 +391,21 @@ namespace SimulatorForms
             this.timerRadar.Interval = 50;
             this.timerRadar.Tick += new System.EventHandler(this.timerRadar_Tick);
             // 
-            // toolTipAyuda
+            // buttonEmergencia
             // 
-            this.toolTipAyuda.SetToolTip(this.buttonIniciar, "Mueve los aviones solos, un ciclo detrás de otro");
-            this.toolTipAyuda.SetToolTip(this.buttonDetener, "Para el movimiento automático");
-            this.toolTipAyuda.SetToolTip(this.buttonMover, "Avanza un solo ciclo");
-            this.toolTipAyuda.SetToolTip(this.buttonDeshacer, "Vuelve un ciclo atrás");
-            this.toolTipAyuda.SetToolTip(this.button1, "Vuelve a poner los aviones al principio");
-            this.toolTipAyuda.SetToolTip(this.buttonGuardar, "Guarda la simulación para seguir otro día desde el Menú");
-            this.toolTipAyuda.SetToolTip(this.Conflicte, "Comprueba si habrá conflicto y propone cambios de velocidad");
-            this.toolTipAyuda.SetToolTip(this.buttonVelocidadesOriginales, "Vuelve a las velocidades que tenían los vuelos al principio");
-            this.toolTipAyuda.SetToolTip(this.buttonVerDatos, "Datos de todos los vuelos y distancias entre ellos");
-            this.toolTipAyuda.SetToolTip(this.buttonCajaNegra, "Guarda la grabación para verla después en el Menú");
-            this.toolTipAyuda.SetToolTip(this.buttonMapa, "Enseña las zonas donde los aviones han pasado demasiado cerca");
-            this.toolTipAyuda.SetToolTip(this.buttonAnadirTormenta, "Escribe el radio y el viento, pulsa aquí y haz clic en el panel");
-            this.toolTipAyuda.SetToolTip(this.buttonQuitarTormentas, "Borra todas las tormentas");
-            this.toolTipAyuda.SetToolTip(this.buttonInformeCambios, "Crea el fichero con los cambios de velocidad para avisar a las compañías");
-            this.toolTipAyuda.SetToolTip(this.buttonRadar, "Cambia entre la vista normal y la pantalla de radar");
-            this.toolTipAyuda.SetToolTip(this.buttonSecuencia, "Orden y hora de aterrizaje de los vuelos que van al aeropuerto");
+            this.buttonEmergencia.Location = new System.Drawing.Point(757, 536);
+            this.buttonEmergencia.Name = "buttonEmergencia";
+            this.buttonEmergencia.Size = new System.Drawing.Size(200, 38);
+            this.buttonEmergencia.TabIndex = 33;
+            this.buttonEmergencia.Text = "Emergencia";
+            this.buttonEmergencia.UseVisualStyleBackColor = true;
+            this.buttonEmergencia.Click += new System.EventHandler(this.buttonEmergencia_Click);
             // 
             // Simulation
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.ClientSize = new System.Drawing.Size(1197, 699);
+            this.Controls.Add(this.buttonEmergencia);
             this.Controls.Add(this.buttonRadar);
             this.Controls.Add(this.buttonSecuencia);
             this.Controls.Add(this.buttonInformeCambios);
@@ -471,5 +480,6 @@ namespace SimulatorForms
         internal Button buttonRadar;
         private Button buttonSecuencia;
         private Timer timerRadar;
+        private Button buttonEmergencia;
     }
 }

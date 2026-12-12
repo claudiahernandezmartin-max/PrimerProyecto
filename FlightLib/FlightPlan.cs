@@ -24,6 +24,8 @@ namespace FlightLib
         int nivelInicial = 300;     // para volver al nivel de antes con «Originales»
         int nivelMinimo = 100;
         int nivelMaximo = 450;
+        bool emergencia = false;    // true si el vuelo ha declarado emergencia (código 7700): tiene prioridad
+        Position destinoOriginal = null;   // destino de antes de desviarse por emergencia (null = no se ha desviado)
 
         // Modelo de consumo (kg de combustible por unidad de distancia): constanteMotor / v + constanteAire * v * v
         double constanteMotor = 675;     // cuanto más lento va, más tiempo está el motor encendido
@@ -143,8 +145,38 @@ namespace FlightLib
             return nivelMaximo;
         }
 
+        // getter del atributo emergencia
+        public bool GetEmergencia()
+        {
+            return emergencia;
+        }
+
+        // setter del atributo emergencia (true = declarar, false = quitar)
+        public void SetEmergencia(bool emergencia)
+        {
+            this.emergencia = emergencia;
+        }
         // Dice si este vuelo y el vuelo b van a la misma altura: menos de 10 niveles (1.000 pies) de diferencia
         // Si no van a la misma altura, no puede haber conflicto entre ellos
+
+
+        // Cambia el destino por la posición que recibe (la pista) y guarda el de antes.
+        // Como Move va en línea recta hacia el destino, es el camino más directo posible
+        public void DesviarA(Position pista)
+        {
+            destinoOriginal = finalPosition;
+            finalPosition = pista;
+        }
+
+        // Vuelve a poner el destino de antes de desviarse. Si no se había desviado, no hace nada
+        public void VolverDestinoOriginal()
+        {
+            if (destinoOriginal != null)
+            {
+                finalPosition = destinoOriginal;
+                destinoOriginal = null;
+            }
+        }
         public bool MismoNivel(FlightPlan b)
         {
             return Math.Abs(nivel - b.nivel) < 10;
