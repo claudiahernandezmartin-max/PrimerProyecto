@@ -42,7 +42,7 @@
             // 
             this.dataGridViewEstadisticas.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridViewEstadisticas.Location = new System.Drawing.Point(19, 74);
-            this.dataGridViewEstadisticas.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.dataGridViewEstadisticas.Margin = new System.Windows.Forms.Padding(2);
             this.dataGridViewEstadisticas.Name = "dataGridViewEstadisticas";
             this.dataGridViewEstadisticas.RowHeadersWidth = 82;
             this.dataGridViewEstadisticas.RowTemplate.Height = 33;
@@ -58,20 +58,21 @@
             this.labelGrafico.Size = new System.Drawing.Size(50, 16);
             this.labelGrafico.TabIndex = 1;
             this.labelGrafico.Text = "Grafico";
+            this.labelGrafico.Click += new System.EventHandler(this.labelGrafico_Click);
             // 
             // panelGrafico
             // 
             this.panelGrafico.Location = new System.Drawing.Point(433, 74);
-            this.panelGrafico.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.panelGrafico.Margin = new System.Windows.Forms.Padding(2);
             this.panelGrafico.Name = "panelGrafico";
-            this.panelGrafico.Size = new System.Drawing.Size(307, 268);
+            this.panelGrafico.Size = new System.Drawing.Size(354, 268);
             this.panelGrafico.TabIndex = 2;
             this.panelGrafico.Paint += new System.Windows.Forms.PaintEventHandler(this.panelGrafico_Paint);
             // 
             // buttonConflictos
             // 
             this.buttonConflictos.Location = new System.Drawing.Point(83, 387);
-            this.buttonConflictos.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.buttonConflictos.Margin = new System.Windows.Forms.Padding(2);
             this.buttonConflictos.Name = "buttonConflictos";
             this.buttonConflictos.Size = new System.Drawing.Size(133, 52);
             this.buttonConflictos.TabIndex = 3;
@@ -82,7 +83,7 @@
             // buttonCambios
             // 
             this.buttonCambios.Location = new System.Drawing.Point(253, 387);
-            this.buttonCambios.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.buttonCambios.Margin = new System.Windows.Forms.Padding(2);
             this.buttonCambios.Name = "buttonCambios";
             this.buttonCambios.Size = new System.Drawing.Size(125, 52);
             this.buttonCambios.TabIndex = 4;
@@ -93,7 +94,7 @@
             // buttonCO2
             // 
             this.buttonCO2.Location = new System.Drawing.Point(410, 387);
-            this.buttonCO2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.buttonCO2.Margin = new System.Windows.Forms.Padding(2);
             this.buttonCO2.Name = "buttonCO2";
             this.buttonCO2.Size = new System.Drawing.Size(117, 52);
             this.buttonCO2.TabIndex = 5;
@@ -104,7 +105,7 @@
             // buttonBorrar
             // 
             this.buttonBorrar.Location = new System.Drawing.Point(560, 387);
-            this.buttonBorrar.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.buttonBorrar.Margin = new System.Windows.Forms.Padding(2);
             this.buttonBorrar.Name = "buttonBorrar";
             this.buttonBorrar.Size = new System.Drawing.Size(129, 52);
             this.buttonBorrar.TabIndex = 6;
@@ -116,7 +117,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(812, 508);
+            this.ClientSize = new System.Drawing.Size(935, 508);
             this.Controls.Add(this.buttonBorrar);
             this.Controls.Add(this.buttonCO2);
             this.Controls.Add(this.buttonCambios);
@@ -124,7 +125,7 @@
             this.Controls.Add(this.panelGrafico);
             this.Controls.Add(this.labelGrafico);
             this.Controls.Add(this.dataGridViewEstadisticas);
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "EstadisticasForm";
             this.Text = "EstadisticasForm";
             this.Load += new System.EventHandler(this.EstadisticasForm_Load);

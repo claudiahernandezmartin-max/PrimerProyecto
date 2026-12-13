@@ -50,8 +50,6 @@ namespace FlightLib
             return comando.ExecuteNonQuery();
         }
 
-        // ---------------- Tabla companias ----------------
-
         // Lee todas las compañías. No recibe nada y devuelve una tabla con nombre, telefono y email, o null si hay un error
         public DataTable ListaCompanias()
         {
@@ -155,8 +153,6 @@ namespace FlightLib
         {
             return BuscarDato(nombre, "email");
         }
-
-        // ---------------- Tabla estadisticas ----------------
 
         // Guarda una fila de estadísticas de un vuelo. Recibe la compañía, sus conflictos, si ha cambiado de velocidad (0 o 1) y los kg de CO2 de más
         // Devuelve true si se ha guardado y false si hay un error

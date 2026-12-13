@@ -141,7 +141,7 @@ namespace SimulatorForms
             string nombre = textBoxNombre.Text.Trim();
             if (nombre == "")
             {
-                MessageBox.Show("Haz clic en una compañía de la tabla o escribe su nombre.");
+                MessageBox.Show("Escribe su nombre para borrarla.");
                 return;
             }
 

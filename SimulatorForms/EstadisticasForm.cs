@@ -195,5 +195,10 @@ namespace SimulatorForms
             }
             CargarDatos();
         }
+
+        private void labelGrafico_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }
